@@ -1,13 +1,34 @@
-package com.vance.xin.my.chevrolet
+package com.vance.xin.my.chevrolet.ui
 
-import android.app.Activity
 import android.car.Car
 import android.car.VehiclePropertyIds
 import android.car.hardware.CarPropertyValue
 import android.car.hardware.property.CarPropertyManager
+import android.content.ComponentName
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.widget.TextView
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
+import com.drake.brv.BindingAdapter
+import com.drake.brv.utils.bindingAdapter
+import com.drake.brv.utils.grid
+import com.drake.brv.utils.setDifferModels
+import com.drake.brv.utils.setup
+import com.vance.xin.my.chevrolet.R
+import com.vance.xin.my.chevrolet.databinding.ItemAppBinding
+import com.vance.xin.my.chevrolet.entity.AppInfoEntity
+import com.vance.xin.my.chevrolet.ext.gone
+import com.vance.xin.my.chevrolet.ext.onThrottledClick
+import com.vance.xin.my.chevrolet.ext.visible
+import com.vance.xin.my.chevrolet.utils.LogUtils
+import com.vance.xin.my.chevrolet.vm.AppListViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * A simple activity that demonstrates connecting to car API and processing car property change
@@ -15,7 +36,7 @@ import android.widget.TextView
  *
  * <p>Please see https://developer.android.com/reference/android/car/packages for API documentation.
  */
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
 
@@ -31,7 +52,10 @@ class MainActivity : Activity() {
         )
     }
 
+    private val viewModel by viewModels<AppListViewModel>()
+
     private lateinit var currentGearTextView: TextView
+    private lateinit var recyclerView: RecyclerView
 
     /** Car API. */
     private lateinit var car: Car
@@ -48,7 +72,8 @@ class MainActivity : Activity() {
         override fun onChangeEvent(value: CarPropertyValue<Any>) {
             Log.d(TAG, "Received on changed car property event")
             // value.value type changes depending on the vehicle property.
-            currentGearTextView.text = VEHICLE_GEARS.getOrDefault(value.value as Int, GEAR_UNKNOWN)
+            val gear = VEHICLE_GEARS.getOrDefault(value.value as Int, GEAR_UNKNOWN)
+            showGear(gear)
         }
 
         override fun onErrorEvent(propId: Int, zone: Int) {
@@ -61,6 +86,9 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
 
         currentGearTextView = findViewById(R.id.currentGearTextView)
+        recyclerView = findViewById(R.id.recyclerView)
+        initView()
+        initObserver()
 
         // createCar() returns a "Car" object to access car service APIs. It can return null if
         // car service is not yet ready but that is not a common case and can happen on rare cases
@@ -78,11 +106,61 @@ class MainActivity : Activity() {
             VehiclePropertyIds.CURRENT_GEAR,
             CarPropertyManager.SENSOR_RATE_ONCHANGE
         )
+
+        viewModel.getLocalAppList()
+    }
+
+    private fun initView() {
+        recyclerView.grid(6).setup {
+            addType<AppInfoEntity>(R.layout.item_app)
+            addType<String>(R.layout.item_app)
+            onBind {
+                val binding = getBindingOrNull<ItemAppBinding>()
+                binding?.let {
+                    onBindAppList(it)
+                }
+            }
+        }
+    }
+
+    private fun BindingAdapter.BindingViewHolder.onBindAppList(binding: ItemAppBinding) {
+        val model = getModel<AppInfoEntity>()
+        binding.tvName.text = model.name
+        binding.ivIcon.setImageDrawable(model.icon)
+        binding.root.onThrottledClick {
+            runCatching {
+                val intent = Intent()
+                intent.component = ComponentName(model.packageName, model.activityName)
+                intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(intent)
+            }.onFailure {
+            }
+        }
+    }
+
+    private fun initObserver() {
+        lifecycleScope.launch {
+            viewModel.appInfoFlow
+                .collect { list ->
+                    LogUtils.e(TAG, "appInfoFlow collectLatest ${list.size} ")
+                    recyclerView.bindingAdapter.models = list
+                }
+        }
+    }
+
+    private fun showGear(gear: String) {
+        currentGearTextView.visible()
+        currentGearTextView.text = gear
+        lifecycleScope.launch(Dispatchers.IO) {
+            delay(1200)
+            lifecycleScope.launch(Dispatchers.Main) {
+                currentGearTextView.gone()
+            }
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
-
         car.disconnect()
     }
 }

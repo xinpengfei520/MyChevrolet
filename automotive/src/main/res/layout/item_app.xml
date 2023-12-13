@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingBottom="25dp">
+
+    <com.pichs.xwidget.roundview.XRoundImageView
+        android:id="@+id/ivIcon"
+        app:xp_pressedAlpha=".8"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        app:xp_radius="15dp" />
+
+    <TextView
+        android:id="@+id/tvName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center"
+        android:singleLine="true"
+        android:textColor="@color/color_ff999999"
+        android:textSize="32dp"
+        tools:text="钉钉" />
+</LinearLayout>
