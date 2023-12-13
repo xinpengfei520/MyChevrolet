@@ -13,8 +13,24 @@ android {
         targetSdk = 33
         versionCode = 1
         versionName = "1.0"
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file("./automotive.jks")
+            storePassword = "automotive666"
+            keyAlias = "automotive"
+            keyPassword = "automotive"
+            enableV2Signing = true
+        }
+        getByName("debug") {
+            storeFile = file("./automotive.jks")
+            storePassword = "automotive666"
+            keyAlias = "automotive"
+            keyPassword = "automotive"
+            enableV2Signing = true
+        }
     }
 
     buildTypes {
@@ -24,8 +40,18 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
         targetCompatibility = JavaVersion.VERSION_1_8
