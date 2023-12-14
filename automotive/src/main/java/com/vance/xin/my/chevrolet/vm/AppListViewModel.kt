@@ -13,7 +13,9 @@ import com.vance.xin.my.chevrolet.utils.OsUtils
 import com.vance.xin.my.chevrolet.utils.SystemHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -23,8 +25,8 @@ private const val TAG = "AppListViewModel"
 
 class AppListViewModel : ViewModel() {
 
-    private val _appInfoFlow = MutableStateFlow<MutableList<AppInfoEntity>>(mutableListOf())
-    val appInfoFlow = _appInfoFlow.asStateFlow()
+    private val _appInfoFlow = MutableSharedFlow<MutableList<AppInfoEntity>>()
+    val appInfoFlow = _appInfoFlow.asSharedFlow()
 
     private val mutex = Mutex()
 
