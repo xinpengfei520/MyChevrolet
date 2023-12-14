@@ -19,38 +19,40 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 
 
+private const val TAG = "AppListViewModel"
+
 class AppListViewModel : ViewModel() {
 
-    private val TAG = "AppListViewModel"
-
-    // 显示的app列表数据
     private val _appInfoFlow = MutableStateFlow<MutableList<AppInfoEntity>>(mutableListOf())
     val appInfoFlow = _appInfoFlow.asStateFlow()
 
     private val mutex = Mutex()
 
-
+    @Suppress("DEPRECATION")
     fun getLocalAppList() {
-        LogUtils.d(TAG, "getLocalAppList")
         viewModelScope.launch(Dispatchers.IO) {
             mutex.lock()
-            val start = System.currentTimeMillis()
             val intent = Intent(Intent.ACTION_MAIN, null)
             intent.addCategory(Intent.CATEGORY_LAUNCHER)
+
             val list = mutableListOf<AppInfoEntity>()
             val localListDeferred = async(Dispatchers.IO) {
                 val pm = OsUtils.getPackageManager(App.application)
-                val resolveInfoList = pm?.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+                val resolveInfoList = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm?.queryIntentActivities(
+                        intent,
+                        PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_ALL.toLong())
+                    )
+                } else {
+                    pm?.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+                }
                 resolveInfoList?.mapNotNull { it?.toAppInfo(pm) }
             }
             localListDeferred.await()?.let {
                 list.addAll(it)
             }
             list.sortBy { it.installTime }
-            LogUtils.d(
-                TAG,
-                "getLocalAppList ${list.size} 耗时 ${System.currentTimeMillis() - start}"
-            )
+            LogUtils.d(TAG, "getLocalAppList ${list.size}")
             mutex.unlock()
             _appInfoFlow.emit(list)
         }
@@ -82,18 +84,28 @@ class AppListViewModel : ViewModel() {
     }
 
 
+    @Suppress("DEPRECATION")
     private fun PackageManager.getVersionCode(packageName: String): Number {
         return try {
-            val info = getPackageInfo(packageName, 0)
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                getPackageInfo(packageName, 0)
+            }
             info.longVersionCode
         } catch (e: Exception) {
             0
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun PackageManager.getVersionName(packageName: String): String {
         return try {
-            val info = getPackageInfo(packageName, 0)
+            val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                getPackageInfo(packageName, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                getPackageInfo(packageName, 0)
+            }
             info.versionName
         } catch (e: Exception) {
             ""

@@ -6,19 +6,16 @@ import android.car.hardware.CarPropertyValue
 import android.car.hardware.property.CarPropertyManager
 import android.content.ComponentName
 import android.content.Intent
-import android.os.Bundle
 import android.util.Log
-import android.widget.TextView
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.RecyclerView
 import com.drake.brv.BindingAdapter
 import com.drake.brv.utils.bindingAdapter
 import com.drake.brv.utils.grid
-import com.drake.brv.utils.setDifferModels
 import com.drake.brv.utils.setup
 import com.vance.xin.my.chevrolet.R
+import com.vance.xin.my.chevrolet.base.BaseBindingActivity
+import com.vance.xin.my.chevrolet.databinding.ActivityMainBinding
 import com.vance.xin.my.chevrolet.databinding.ItemAppBinding
 import com.vance.xin.my.chevrolet.entity.AppInfoEntity
 import com.vance.xin.my.chevrolet.ext.gone
@@ -36,10 +33,8 @@ import kotlinx.coroutines.launch
  *
  * <p>Please see https://developer.android.com/reference/android/car/packages for API documentation.
  */
-class MainActivity : AppCompatActivity() {
+class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
     companion object {
-        private const val TAG = "MainActivity"
-
         private const val GEAR_UNKNOWN = "GEAR_UNKNOWN"
 
         // Values are taken from android.car.hardware.CarSensorEvent class.
@@ -53,9 +48,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private val viewModel by viewModels<AppListViewModel>()
-
-    private lateinit var currentGearTextView: TextView
-    private lateinit var recyclerView: RecyclerView
 
     /** Car API. */
     private lateinit var car: Car
@@ -81,37 +73,8 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        currentGearTextView = findViewById(R.id.currentGearTextView)
-        recyclerView = findViewById(R.id.recyclerView)
-        initView()
-        initObserver()
-
-        // createCar() returns a "Car" object to access car service APIs. It can return null if
-        // car service is not yet ready but that is not a common case and can happen on rare cases
-        // (for example car service crashes) so the receiver should be ready for a null car object.
-        //
-        // Other variants of this API allows more control over car service functionality (such as
-        // handling car service crashes graciously). Please see the SDK documentation for this.
-        car = Car.createCar(this)
-
-        carPropertyManager = car.getCarManager(Car.PROPERTY_SERVICE) as CarPropertyManager
-
-        // Subscribes to the gear change events.
-        carPropertyManager.registerCallback(
-            carPropertyListener,
-            VehiclePropertyIds.CURRENT_GEAR,
-            CarPropertyManager.SENSOR_RATE_ONCHANGE
-        )
-
-        viewModel.getLocalAppList()
-    }
-
     private fun initView() {
-        recyclerView.grid(6).setup {
+        mBinding.recyclerView.grid(6).setup {
             addType<AppInfoEntity>(R.layout.item_app)
             addType<String>(R.layout.item_app)
             onBind {
@@ -138,23 +101,47 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun initObserver() {
+    override fun initObserver() {
         lifecycleScope.launch {
             viewModel.appInfoFlow
                 .collect { list ->
                     LogUtils.e(TAG, "appInfoFlow collectLatest ${list.size} ")
-                    recyclerView.bindingAdapter.models = list
+                    mBinding.recyclerView.bindingAdapter.models = list
                 }
         }
     }
 
+    override fun initData() {
+        initView()
+        initObserver()
+
+        // createCar() returns a "Car" object to access car service APIs. It can return null if
+        // car service is not yet ready but that is not a common case and can happen on rare cases
+        // (for example car service crashes) so the receiver should be ready for a null car object.
+        //
+        // Other variants of this API allows more control over car service functionality (such as
+        // handling car service crashes graciously). Please see the SDK documentation for this.
+        car = Car.createCar(this)
+
+        carPropertyManager = car.getCarManager(Car.PROPERTY_SERVICE) as CarPropertyManager
+
+        // Subscribes to the gear change events.
+        carPropertyManager.registerCallback(
+            carPropertyListener,
+            VehiclePropertyIds.CURRENT_GEAR,
+            CarPropertyManager.SENSOR_RATE_ONCHANGE
+        )
+
+        viewModel.getLocalAppList()
+    }
+
     private fun showGear(gear: String) {
-        currentGearTextView.visible()
-        currentGearTextView.text = gear
+        mBinding.currentGearTextView.visible()
+        mBinding.currentGearTextView.text = gear
         lifecycleScope.launch(Dispatchers.IO) {
             delay(1200)
             lifecycleScope.launch(Dispatchers.Main) {
-                currentGearTextView.gone()
+                mBinding.currentGearTextView.gone()
             }
         }
     }
