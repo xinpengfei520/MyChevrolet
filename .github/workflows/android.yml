@@ -1,0 +1,43 @@
+name: Android CI & Create Release
+
+# 触发条件: 这里是push以”v“开头的tag触发
+on:
+  push:
+    # 根据 tags 来触发(release-action action 必须要推送标签才能执行成功)
+    tags:
+      - "v*"
+
+# 一次持续集成的运行，可以完成多个任务(下面就build)
+jobs:
+  builds:
+    runs-on: ubuntu-latest
+    # 构建权限，ncipollo/release-action需要使用
+    permissions:
+      contents: write
+
+    # 操作步骤(按顺序执行)
+    steps:
+      - uses: actions/checkout@v3
+      # 设置 Java8 运行环境(temurin是开源jdk)
+      - name: Set up Gradle JDK 17
+        uses: actions/setup-java@v3
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # 设置 gradle 7.5 环境(跟工程 gradle目录下的版本要一致)
+      - name: Download Gradle Tool & run assembleRelease
+        uses: gradle/gradle-build-action@v2
+        with:
+          gradle-version: 8.0
+          arguments: assembleRelease
+
+      - name: Upload Apk To Release Assets
+        uses: ncipollo/release-action@v1
+        with:
+          # 要上传到 Release Assets 中的 apk 文件
+          artifacts: "automotive/build/outputs/apk/release/*.apk"
+          # 会使用一个临时的token来创建Release
+          token: ${{ github.token }}
+          # 自动生成一些变化列表之类的内容
+          generateReleaseNotes: true
