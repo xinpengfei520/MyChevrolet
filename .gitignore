@@ -14,7 +14,7 @@
 .externalNativeBuild
 .cxx
 local.properties
-# 车机实拍照片与实机探测报告（含 VIN 码、序列号等隐私信息，禁止提交）
-images/
-diagnostics_output/
+# 车机实拍照片与实机探测报告（含 VIN 码、序列号等隐私信息，禁止提交；仅忽略根目录，保留 docs/images/）
+/images/
+/diagnostics_output/
 
