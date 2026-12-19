@@ -1,6 +1,6 @@
 # 2024 款雪佛兰科鲁泽双联屏车机 实机适配与调优指南
 
-本文档基于实拍车机工程模式信息（机型 `eemc21ap1_64_car`、Android 10 / API 29、MTK 8 核、3.0 GB RAM、`QP1A.190711.020 test-keys`）编写，用于指导**第一阶段上车安装、数据探测与安全可逆调优**。
+本文档基于实车硬件与系统档案（详见 [MONZA_2024_HARDWARE_PROFILE.md](./MONZA_2024_HARDWARE_PROFILE.md)，机型 `eemc21ap1_64_car`、Android 10 / API 29、MTK 8 核、3.0 GB RAM、`QP1A.190711.020 test-keys`）编写，用于指导**第一阶段上车安装、数据探测与安全可逆调优**。
 
 ---
 
