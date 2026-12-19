@@ -1,40 +1,19 @@
 package com.vance.xin.my.chevrolet.entity
 
-import android.graphics.drawable.Drawable
-
-
+/**
+ * 桌面应用信息实体（轻量化设计：不直接持有原始高分辨率 Drawable，图标统一交由 AppIconCache 降采样缓存）
+ */
 data class AppInfoEntity(
     val name: String,
     val packageName: String,
-    val icon: Drawable,
     val activityName: String,
-    val appVersionCode: Number,
-    val appVersionName: String,
-    val isEnable: Boolean,
-    val installTime: Long,
+    val appVersionCode: Long = 0L,
+    val appVersionName: String = "",
+    val isEnable: Boolean = true,
+    val installTime: Long = 0L,
+    val isPinned: Boolean = false
 ) {
-    override fun equals(other: Any?): Boolean {
-        return when {
-            other != null
-                    && other is AppInfoEntity -> {
-                other.packageName == packageName
-                        && other.activityName == activityName
-                        && other.name == name
-                        && other.appVersionCode == appVersionCode
-                        && other.appVersionName == appVersionName
-            }
-
-            else -> {
-                false
-            }
-        }
-
-    }
-
-    override fun hashCode(): Int {
-        var result = name.hashCode()
-        result = 31 * result + packageName.hashCode()
-        result = 31 * result + activityName.hashCode()
-        return result
-    }
+    /** 唯一组件标识，同时作为图标缓存 key */
+    val componentKey: String
+        get() = "$packageName/$activityName"
 }

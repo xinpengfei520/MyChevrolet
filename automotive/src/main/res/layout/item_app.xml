@@ -3,26 +3,48 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:gravity="center_horizontal"
+    android:layout_height="match_parent"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center"
     android:orientation="vertical"
-    android:paddingBottom="25dp">
+    android:padding="6dp">
 
-    <com.pichs.xwidget.roundview.XRoundImageView
-        android:id="@+id/ivIcon"
-        app:xp_pressedAlpha=".8"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        app:xp_radius="15dp" />
+    <FrameLayout
+        android:layout_width="68dp"
+        android:layout_height="68dp"
+        android:background="@drawable/bg_app_icon_slot"
+        android:padding="4dp">
+
+        <com.pichs.xwidget.roundview.XRoundImageView
+            android:id="@+id/ivIcon"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            app:xp_pressedAlpha="0.75"
+            app:xp_radius="15dp" />
+
+        <View
+            android:id="@+id/pinDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="2dp"
+            android:background="@drawable/bg_page_dot_active"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="8dp"
+        android:ellipsize="end"
         android:gravity="center"
-        android:singleLine="true"
-        android:textColor="@color/color_ff999999"
-        android:textSize="32dp"
-        tools:text="钉钉" />
+        android:maxLines="1"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:textColor="@color/cockpit_text_primary"
+        android:textSize="14sp"
+        tools:text="高德地图" />
 </LinearLayout>

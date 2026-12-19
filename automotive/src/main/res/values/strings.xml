@@ -1,4 +1,18 @@
 <resources>
     <string name="app_name">MyChevrolet</string>
-    <string name="main_current_gear">Current Gear:</string>
+    <string name="main_current_gear">当前挡位</string>
+    <string name="cockpit_model_badge">MONZA 2024</string>
+    <string name="apps_title">全部应用</string>
+    <string name="btn_refresh">刷新</string>
+    <string name="btn_diagnostics">诊断与设置</string>
+    <string name="btn_demo_gear">模拟换挡</string>
+    <string name="btn_prev_page">上一页</string>
+    <string name="btn_next_page">下一页</string>
+    <string name="pager_tip">左右滑动或点击翻页 · 长按应用图标可置顶/隐藏</string>
+    <string name="brightness_label">屏幕亮度</string>
+    <string name="pinned_title">常用快捷入口</string>
+    <string name="diag_title">车机实机探针与双联屏设置</string>
+    <string name="diag_rescan">重新探测</string>
+    <string name="diag_export">导出报告</string>
+    <string name="diag_copy">复制全文</string>
 </resources>

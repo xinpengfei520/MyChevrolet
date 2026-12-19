@@ -1,0 +1,97 @@
+package com.vance.xin.my.chevrolet.data
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/**
+ * 车机桌面本地偏好配置（SharedPreferences）
+ * 用于持久化左侧原厂 Dock 避让留白、网格列数、置顶快捷应用、隐藏应用与换挡浮层开关。
+ */
+class LauncherPrefs(context: Context) {
+
+    private val sp: SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    /** 手动补充的左侧原厂 Dock 安全留白（dp）；当系统未上报 WindowInsets 时用于精确避让 */
+    var leftDockExtraPaddingDp: Int
+        get() = sp.getInt(KEY_LEFT_DOCK_DP, DEFAULT_LEFT_DOCK_DP)
+        set(value) = sp.edit().putInt(KEY_LEFT_DOCK_DP, value.coerceIn(0, 200)).apply()
+
+    /** 是否叠加系统上报的左侧 WindowInsets */
+    var autoSystemLeftInset: Boolean
+        get() = sp.getBoolean(KEY_AUTO_SYSTEM_LEFT_INSET, true)
+        set(value) = sp.edit().putBoolean(KEY_AUTO_SYSTEM_LEFT_INSET, value).apply()
+
+    /** 右侧应用区每行列数（支持 4 或 5，默认 4 列 × 2 行 = 每页 8 个大图标） */
+    var gridColumns: Int
+        get() = sp.getInt(KEY_GRID_COLUMNS, DEFAULT_GRID_COLUMNS).coerceIn(4, 5)
+        set(value) = sp.edit().putInt(KEY_GRID_COLUMNS, value.coerceIn(4, 5)).apply()
+
+    /** 换挡时是否弹出居中大字浮层 */
+    var showGearOverlay: Boolean
+        get() = sp.getBoolean(KEY_SHOW_GEAR_OVERLAY, true)
+        set(value) = sp.edit().putBoolean(KEY_SHOW_GEAR_OVERLAY, value).apply()
+
+    /** 左侧快捷栏置顶应用包名（按顺序，最多 4 个） */
+    fun getPinnedPackages(): List<String> {
+        val raw = sp.getString(KEY_PINNED_PACKAGES, "").orEmpty()
+        if (raw.isBlank()) return emptyList()
+        return raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_PINNED)
+    }
+
+    fun setPinnedPackages(packages: List<String>) {
+        val cleaned = packages.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(MAX_PINNED)
+        sp.edit().putString(KEY_PINNED_PACKAGES, cleaned.joinToString(",")).apply()
+    }
+
+    fun togglePinned(packageName: String): Boolean {
+        val current = getPinnedPackages().toMutableList()
+        return if (current.contains(packageName)) {
+            current.remove(packageName)
+            setPinnedPackages(current)
+            false
+        } else {
+            if (current.size >= MAX_PINNED) {
+                current.removeAt(current.lastIndex)
+            }
+            current.add(0, packageName)
+            setPinnedPackages(current)
+            true
+        }
+    }
+
+    /** 从桌面网格隐藏的应用包名集合 */
+    fun getHiddenPackages(): Set<String> {
+        return sp.getStringSet(KEY_HIDDEN_PACKAGES, emptySet())?.toSet().orEmpty()
+    }
+
+    fun hidePackage(packageName: String) {
+        val updated = getHiddenPackages().toMutableSet()
+        updated.add(packageName)
+        sp.edit().putStringSet(KEY_HIDDEN_PACKAGES, updated).apply()
+    }
+
+    fun unhidePackage(packageName: String) {
+        val updated = getHiddenPackages().toMutableSet()
+        updated.remove(packageName)
+        sp.edit().putStringSet(KEY_HIDDEN_PACKAGES, updated).apply()
+    }
+
+    fun clearHiddenPackages() {
+        sp.edit().remove(KEY_HIDDEN_PACKAGES).apply()
+    }
+
+    companion object {
+        private const val PREFS_NAME = "my_chevrolet_launcher_prefs"
+        private const val KEY_LEFT_DOCK_DP = "left_dock_extra_padding_dp"
+        private const val KEY_AUTO_SYSTEM_LEFT_INSET = "auto_system_left_inset"
+        private const val KEY_GRID_COLUMNS = "grid_columns"
+        private const val KEY_SHOW_GEAR_OVERLAY = "show_gear_overlay"
+        private const val KEY_PINNED_PACKAGES = "pinned_packages"
+        private const val KEY_HIDDEN_PACKAGES = "hidden_packages"
+
+        const val DEFAULT_LEFT_DOCK_DP = 0
+        const val DEFAULT_GRID_COLUMNS = 4
+        const val MAX_PINNED = 4
+    }
+}

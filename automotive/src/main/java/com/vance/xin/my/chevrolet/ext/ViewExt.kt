@@ -32,24 +32,13 @@ fun ViewGroup?.addView(view: View?) {
 }
 
 fun View.visibleOrGone(any: Any?) {
-    visibility = if (any == null) {
-        View.GONE
-    } else {
-        if (any is Collection<*> && any.isEmpty()) {
-            View.GONE
-        } else {
-            View.VISIBLE
-        }
-        if (any is String && any.isEmpty()) {
-            View.GONE
-        } else {
-            View.VISIBLE
-        }
-        if (any is Int && any == 0) {
-            View.GONE
-        } else {
-            View.VISIBLE
-        }
+    visibility = when (any) {
+        null -> View.GONE
+        is Collection<*> -> if (any.isEmpty()) View.GONE else View.VISIBLE
+        is CharSequence -> if (any.isEmpty()) View.GONE else View.VISIBLE
+        is Int -> if (any == 0) View.GONE else View.VISIBLE
+        is Boolean -> if (any) View.VISIBLE else View.GONE
+        else -> View.VISIBLE
     }
 }
 
