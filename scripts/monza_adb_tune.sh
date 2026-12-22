@@ -96,8 +96,32 @@ cmd_install() {
 }
 
 cmd_grant() {
-  echo "[授权] 授予系统亮度写入权限 (WRITE_SETTINGS)..."
+  echo "[授权] 授予系统亮度写入与悬浮窗权限 (WRITE_SETTINGS / SYSTEM_ALERT_WINDOW)..."
   "${ADB_CMD[@]}" shell appops set "$PKG" WRITE_SETTINGS allow || true
+  "${ADB_CMD[@]}" shell appops set "$PKG" SYSTEM_ALERT_WINDOW allow || true
+
+  echo "[授权] 安全启用全局悬浮返回无障碍服务（保留原厂已有服务）..."
+  local back_service="$PKG/$PKG.service.FloatingBackAccessibilityService"
+  local existing
+  existing=$("${ADB_CMD[@]}" shell settings get secure enabled_accessibility_services | tr -d '\r\n')
+  if [[ "$existing" == "null" || -z "$existing" ]]; then
+    "${ADB_CMD[@]}" shell settings put secure enabled_accessibility_services "$back_service" || true
+  elif [[ ":$existing:" != *":$back_service:"* ]]; then
+    "${ADB_CMD[@]}" shell settings put secure enabled_accessibility_services "${existing}:${back_service}" || true
+  fi
+  "${ADB_CMD[@]}" shell settings put secure accessibility_enabled 1 || true
+  echo "  [OK] $back_service"
+
+  echo "[授权] 安全启用实时歌名/封面读取权限（NotificationListenerService，保留已有监听）..."
+  local media_listener="$PKG/$PKG.service.CockpitMediaListenerService"
+  local existing_listeners
+  existing_listeners=$("${ADB_CMD[@]}" shell settings get secure enabled_notification_listeners | tr -d '\r\n')
+  if [[ "$existing_listeners" == "null" || -z "$existing_listeners" ]]; then
+    "${ADB_CMD[@]}" shell settings put secure enabled_notification_listeners "$media_listener" || true
+  elif [[ ":$existing_listeners:" != *":$media_listener:"* ]]; then
+    "${ADB_CMD[@]}" shell settings put secure enabled_notification_listeners "${existing_listeners}:${media_listener}" || true
+  fi
+  echo "  [OK] $media_listener"
 
   echo "[授权] 尝试授予车控权限（如为 signature|privileged 权限则视原厂签名策略而定）..."
   for perm in \
@@ -105,9 +129,9 @@ cmd_grant() {
     "android.car.permission.CAR_SPEED" \
     "android.car.permission.CAR_INFO"; do
     if "${ADB_CMD[@]}" shell pm grant "$PKG" "$perm" 2>/dev/null; then
-      echo "  [OK] $perm"
+      echo "  [OK] ${perm}"
     else
-      echo "  [跳过] $perm（系统未开放给第三方运行时授权，属正常现象）"
+      echo "  [跳过] ${perm}（系统未开放给第三方运行时授权，属正常现象）"
     fi
   done
 }
