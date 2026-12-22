@@ -11,6 +11,7 @@ import android.os.Debug
 import android.util.DisplayMetrics
 import androidx.core.content.ContextCompat
 import com.vance.xin.my.chevrolet.BuildConfig
+import com.vance.xin.my.chevrolet.R
 import com.vance.xin.my.chevrolet.car.CarVehicleController
 import com.vance.xin.my.chevrolet.utils.AppIconCache
 import com.vance.xin.my.chevrolet.utils.BrightnessHelper
@@ -86,19 +87,19 @@ object MonzaDiagnosticsCollector {
         insetRightPx: Int = 0,
         insetBottomPx: Int = 0
     ): DiagnosticsReport {
-        val now = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA).format(Date())
+        val now = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
         val mem = captureMemorySnapshot(context)
         val sb = StringBuilder(4096)
 
         sb.appendLine("====================================================")
-        sb.appendLine("MyChevrolet 实机探测报告 (Monza 2024 Diagnostics)")
-        sb.appendLine("采集时间: $now")
-        sb.appendLine("App版本: ${BuildConfig.VERSION_NAME} (code=${BuildConfig.VERSION_CODE})")
+        sb.appendLine("MyChevrolet Hardware & VHAL Probe (Monza 2024)")
+        sb.appendLine("Timestamp  : $now")
+        sb.appendLine("App Version: ${BuildConfig.VERSION_NAME} (code=${BuildConfig.VERSION_CODE})")
         sb.appendLine("====================================================")
         sb.appendLine()
 
-        // 1. 系统与构建信息
-        sb.appendLine("[1. 系统与构建信息]")
+        // 1. System & Build
+        sb.appendLine("[1. System & Build Info]")
         sb.appendLine("MODEL        : ${Build.MODEL}")
         sb.appendLine("DEVICE/BOARD : ${Build.DEVICE} / ${Build.BOARD}")
         sb.appendLine("HARDWARE     : ${Build.HARDWARE}")
@@ -109,22 +110,22 @@ object MonzaDiagnosticsCollector {
         sb.appendLine("FINGERPRINT  : ${Build.FINGERPRINT}")
         sb.appendLine("KERNEL       : ${System.getProperty("os.version").orEmpty()}")
         sb.appendLine("ABIS         : ${Build.SUPPORTED_ABIS.joinToString(", ")}")
-        sb.appendLine("默认桌面     : ${resolveDefaultHome(context)}")
+        sb.appendLine("DEFAULT HOME : ${resolveDefaultHome(context)}")
         sb.appendLine()
 
-        // 2. 双联屏与显示参数
-        sb.appendLine("[2. 屏幕与双联屏 Display 探测]")
+        // 2. Dual-Screen Display & WindowInsets
+        sb.appendLine("[2. Display & Dual-Screen Probe]")
         val displayManager = context.getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         val displays = displayManager.displays.orEmpty()
-        sb.appendLine("逻辑屏幕总数 : ${displays.size}")
+        sb.appendLine("DISPLAY COUNT : ${displays.size}")
         val resConfig = context.resources.configuration
         val resDm = context.resources.displayMetrics
         sb.appendLine(
-            "当前窗口配置 : ${resConfig.screenWidthDp}dp x ${resConfig.screenHeightDp}dp " +
+            "WINDOW CONFIG : ${resConfig.screenWidthDp}dp x ${resConfig.screenHeightDp}dp " +
                 "(sw=${resConfig.smallestScreenWidthDp}dp, density=${resDm.density}, dpi=${resDm.densityDpi})"
         )
         sb.appendLine(
-            "实测Insets(px): left=$insetLeftPx, top=$insetTopPx, right=$insetRightPx, bottom=$insetBottomPx"
+            "INSETS (px)   : left=$insetLeftPx, top=$insetTopPx, right=$insetRightPx, bottom=$insetBottomPx"
         )
         displays.forEach { display ->
             val realSize = Point()
@@ -141,16 +142,18 @@ object MonzaDiagnosticsCollector {
         }
         sb.appendLine()
 
-        // 3. 内存水位
-        sb.appendLine("[3. 内存水位（3GB RAM 监控）]")
-        sb.appendLine("系统总内存   : ${mem.totalMb} MB")
-        sb.appendLine("系统已用/可用: ${mem.usedMb} MB / ${mem.availMb} MB (lowMemory=${mem.lowMemory})")
-        sb.appendLine(String.format(Locale.US, "本应用 PSS   : %.1f MB", mem.appPssMb))
-        sb.appendLine("图标 LRU 缓存: ${mem.iconCacheKb} KB")
+        // 3. Memory Snapshot (3GB RAM Budget)
+        sb.appendLine("[3. Memory Profile (3GB RAM Monitor)]")
+        sb.appendLine("TOTAL RAM    : ${mem.totalMb} MB")
+        sb.appendLine("USED / FREE  : ${mem.usedMb} MB / ${mem.availMb} MB (lowMemory=${mem.lowMemory})")
+        sb.appendLine(String.format(Locale.US, "APP PSS      : %.1f MB", mem.appPssMb))
+        sb.appendLine("ICON CACHE   : ${mem.iconCacheKb} KB")
         sb.appendLine()
 
-        // 4. 权限与车控 VHAL 探测
-        sb.appendLine("[4. 车控权限与 VHAL 属性探测]")
+        // 4. Car Permissions & VHAL Probe
+        sb.appendLine("[4. Car Permissions & VHAL Properties]")
+        val grantedText = context.getString(R.string.diag_perm_granted)
+        val deniedText = context.getString(R.string.diag_perm_denied)
         val permissions = listOf(
             "android.car.permission.CAR_POWERTRAIN",
             "android.car.permission.CAR_SPEED",
@@ -158,24 +161,33 @@ object MonzaDiagnosticsCollector {
         )
         permissions.forEach { perm ->
             val granted = ContextCompat.checkSelfPermission(context, perm) == PackageManager.PERMISSION_GRANTED
-            sb.appendLine("  - $perm : ${if (granted) "已授权" else "未授权"}")
+            sb.appendLine("  - $perm : ${if (granted) grantedText else deniedText}")
         }
         sb.appendLine(
-            "  - WRITE_SETTINGS (系统亮度) : ${if (BrightnessHelper.canWriteSystemSettings(context)) "已授权" else "未授权"}"
+            "  - WRITE_SETTINGS : ${if (BrightnessHelper.canWriteSystemSettings(context)) grantedText else deniedText}"
         )
-        sb.appendLine("  - 当前系统亮度 : ${BrightnessHelper.getCurrentBrightness(context)} / 255")
+        sb.appendLine("  - BRIGHTNESS     : ${BrightnessHelper.getCurrentBrightness(context)} / 255")
 
         val controller = carController ?: CarVehicleController(context.applicationContext)
         val shouldReleaseTemp = carController == null
-        val (probeSummary, probeItems) = try {
+        val (probeSummaryRaw, probeItems) = try {
             controller.probeAllCarProperties()
         } finally {
             if (shouldReleaseTemp) {
                 controller.release()
             }
         }
-        sb.appendLine("CarService状态: ${controller.vehicleState.value.connectionStatus.label} (${controller.vehicleState.value.statusDetail})")
-        sb.appendLine("VHAL枚举结果  : $probeSummary")
+        val vhalSummary = if (probeItems.isNotEmpty()) {
+            context.getString(
+                R.string.diag_vhal_count,
+                probeItems.size,
+                probeItems.count { it.isVendor }
+            )
+        } else {
+            probeSummaryRaw
+        }
+        sb.appendLine("CAR SERVICE  : ${controller.vehicleState.value.connectionStatus} (${controller.vehicleState.value.statusDetail})")
+        sb.appendLine("VHAL PROBE   : $vhalSummary")
         probeItems.forEach { item ->
             val tag = if (item.isVendor) "VENDOR" else "STD"
             sb.appendLine(
@@ -184,14 +196,14 @@ object MonzaDiagnosticsCollector {
         }
         sb.appendLine()
 
-        // 5. 原厂桌面与关键车载包名
-        sb.appendLine("[5. 桌面候选与原厂车载相关包名]")
+        // 5. HOME Candidates & OEM Packages
+        sb.appendLine("[5. HOME Candidates & OEM Automotive Packages]")
         val pm = context.packageManager
         val homeCandidates = pm.queryIntentActivities(
             Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME),
             PackageManager.MATCH_DEFAULT_ONLY
         ).orEmpty()
-        sb.appendLine("HOME 候选 (${homeCandidates.size}):")
+        sb.appendLine("HOME Candidates (${homeCandidates.size}):")
         homeCandidates.forEach { info ->
             sb.appendLine("  - ${info.activityInfo.packageName}/${info.activityInfo.name} (${info.loadLabel(pm)})")
         }
@@ -202,13 +214,19 @@ object MonzaDiagnosticsCollector {
                 .filter { pkg -> OEM_KEYWORDS.any { kw -> pkg.lowercase(Locale.US).contains(kw) } }
                 .sorted()
         }.getOrDefault(emptyList())
-        sb.appendLine("疑似车载/原厂包名 (${oemApps.size}):")
+        sb.appendLine("OEM / Automotive Packages (${oemApps.size}):")
         oemApps.forEach { pkg ->
             sb.appendLine("  - $pkg")
         }
 
-        val summary = "Android ${Build.VERSION.RELEASE} | ${displays.size} 屏 | " +
-            "可用内存 ${mem.availMb}/${mem.totalMb}MB | $probeSummary"
+        val summary = context.getString(
+            R.string.diag_summary_format,
+            Build.VERSION.RELEASE,
+            displays.size,
+            mem.availMb.toInt(),
+            mem.totalMb.toInt(),
+            vhalSummary
+        )
 
         return DiagnosticsReport(
             generatedAt = now,
@@ -239,8 +257,8 @@ object MonzaDiagnosticsCollector {
         return runCatching {
             val homeIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             val resolved = context.packageManager.resolveActivity(homeIntent, PackageManager.MATCH_DEFAULT_ONLY)
-            val ai = resolved?.activityInfo ?: return "未指定"
+            val ai = resolved?.activityInfo ?: return context.getString(R.string.diag_home_none)
             "${ai.packageName}/${ai.name}"
-        }.getOrDefault("查询失败")
+        }.getOrDefault(context.getString(R.string.diag_home_error))
     }
 }

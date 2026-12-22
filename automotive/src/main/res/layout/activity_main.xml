@@ -78,12 +78,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:format12Hour="MM月dd日 EEEE"
-                        android:format24Hour="MM月dd日 EEEE"
+                        android:format12Hour="@string/clock_date_format"
+                        android:format24Hour="@string/clock_date_format"
                         android:singleLine="true"
                         android:textColor="@color/cockpit_text_secondary"
                         android:textSize="13sp"
-                        tools:text="12月19日 星期六" />
+                        tools:text="Sat, Dec 19" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -111,7 +111,10 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:orientation="vertical"
-                    android:padding="8dp">
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="4dp">
 
                     <TextView
                         android:id="@+id/tvGearCode"
@@ -120,16 +123,17 @@
                         android:includeFontPadding="false"
                         android:text="P"
                         android:textColor="@color/gear_park"
-                        android:textSize="38sp"
+                        android:textSize="34sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:id="@+id/tvGearLabel"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
+                        android:layout_marginTop="3dp"
+                        android:includeFontPadding="false"
                         android:singleLine="true"
-                        android:text="驻车挡"
+                        android:text="@string/gear_park"
                         android:textColor="@color/cockpit_text_secondary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -179,7 +183,7 @@
                         android:layout_marginTop="4dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="车控初始化中..."
+                        android:text="@string/car_status_initializing"
                         android:textColor="@color/chevy_ice_blue"
                         android:textSize="11sp" />
 
@@ -190,7 +194,7 @@
                         android:layout_marginTop="4dp"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="内存检测中..."
+                        android:text="@string/memory_checking"
                         android:textColor="@color/cockpit_text_secondary"
                         android:textSize="11sp" />
                 </LinearLayout>
@@ -445,7 +449,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="驻车挡"
+            android:text="@string/gear_park"
             android:textColor="@color/cockpit_text_primary"
             android:textSize="20sp"
             android:textStyle="bold" />

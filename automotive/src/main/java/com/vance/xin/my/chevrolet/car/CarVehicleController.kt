@@ -82,7 +82,7 @@ class CarVehicleController(private val appContext: Context) {
                 _vehicleState.update {
                     it.copy(
                         connectionStatus = CarConnectionStatus.UNAVAILABLE,
-                        statusDetail = "Car.createCar 返回 null（非车机环境或 CarService 未就绪）"
+                        statusDetail = "Car.createCar returned null (non-AAOS or CarService not ready)"
                     )
                 }
                 return
@@ -94,7 +94,7 @@ class CarVehicleController(private val appContext: Context) {
                 _vehicleState.update {
                     it.copy(
                         connectionStatus = CarConnectionStatus.UNAVAILABLE,
-                        statusDetail = "无法获取 CarPropertyManager"
+                        statusDetail = "CarPropertyManager unavailable"
                     )
                 }
                 return
@@ -139,10 +139,10 @@ class CarVehicleController(private val appContext: Context) {
                 else -> CarConnectionStatus.UNAVAILABLE
             }
             val detail = when {
-                subscribed.isNotEmpty() -> "已订阅: ${subscribed.joinToString(", ")}" +
+                subscribed.isNotEmpty() -> "Subscribed: ${subscribed.joinToString(", ")}" +
                     if (notes.isNotEmpty()) " | ${notes.joinToString("; ")}" else ""
                 notes.isNotEmpty() -> notes.joinToString("; ")
-                else -> "CarService 已连接，但未注册任何标准属性"
+                else -> "CarService connected, no standard properties registered"
             }
 
             _vehicleState.update {
@@ -160,7 +160,7 @@ class CarVehicleController(private val appContext: Context) {
             _vehicleState.update {
                 it.copy(
                     connectionStatus = CarConnectionStatus.PERMISSION_DENIED,
-                    statusDetail = "缺少车控权限: ${se.message ?: "SecurityException"}"
+                    statusDetail = "Permission denied: ${se.message ?: "SecurityException"}"
                 )
             }
         } catch (t: Throwable) {
@@ -168,7 +168,7 @@ class CarVehicleController(private val appContext: Context) {
             _vehicleState.update {
                 it.copy(
                     connectionStatus = CarConnectionStatus.ERROR,
-                    statusDetail = "${t.javaClass.simpleName}: ${t.message ?: "无法连接 CarService"}"
+                    statusDetail = "${t.javaClass.simpleName}: ${t.message ?: "CarService connection failed"}"
                 )
             }
         }
@@ -188,13 +188,13 @@ class CarVehicleController(private val appContext: Context) {
             if (ok) {
                 subscribed.add(name)
             } else {
-                notes.add("$name 注册返回 false（可能由厂家私有 MCU 通道提供）")
+                notes.add("$name registerCallback=false")
             }
         } catch (se: SecurityException) {
             onPermissionDenied()
-            notes.add("$name 权限不足")
+            notes.add("$name SecurityException")
         } catch (e: Exception) {
-            notes.add("$name 异常(${e.javaClass.simpleName})")
+            notes.add("$name ${e.javaClass.simpleName}")
         }
     }
 
@@ -270,12 +270,12 @@ class CarVehicleController(private val appContext: Context) {
                         val propVal = activeManager.getProperty<Any>(propId, areaId)
                         propVal?.value?.toString() ?: "null"
                     } catch (_: SecurityException) {
-                        "<无权限>"
+                        "<DENIED>"
                     } catch (e: Exception) {
                         "<${e.javaClass.simpleName}>"
                     }
                 } else {
-                    "<只写>"
+                    "<WRITE_ONLY>"
                 }
 
                 CarPropertyProbeItem(

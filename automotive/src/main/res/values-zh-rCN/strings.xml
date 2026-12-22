@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyChevrolet</string>
+    <string name="cockpit_model_badge">MONZA 2024</string>
+    <string name="clock_date_format">MM月dd日 EEEE</string>
+
+    <!-- 首页座舱面板 -->
+    <string name="main_current_gear">当前挡位</string>
+    <string name="gear_demo_hint">换挡演示（点击挡位卡片切换）</string>
+    <string name="gear_demo_suffix">%1$s · 演示</string>
+    <string name="apps_title">全部应用</string>
+    <string name="apps_title_count">全部应用 (%1$d)</string>
+    <string name="btn_refresh">刷新</string>
+    <string name="btn_diagnostics">诊断与设置</string>
+    <string name="btn_prev_page">上一页</string>
+    <string name="btn_next_page">下一页</string>
+    <string name="pager_tip">左右滑动或点击翻页 · 长按应用图标可置顶/隐藏</string>
+    <string name="brightness_label">屏幕亮度</string>
+    <string name="pinned_title">常用快捷入口</string>
+    <string name="speed_unit">km/h</string>
+
+    <!-- 车控遥测与内存 -->
+    <string name="car_status_initializing">车控初始化中...</string>
+    <string name="car_status_connecting">车控连接中...</string>
+    <string name="car_status_connected">VHAL 已连接 (%1$d 项)</string>
+    <string name="car_status_permission_denied">车控权限受限 · 点此诊断</string>
+    <string name="car_status_unavailable">待实机探测 · 点挡位可演示</string>
+    <string name="car_status_error">未连车控 · 点此探测</string>
+    <string name="memory_checking">内存检测中...</string>
+    <string name="memory_badge_format">可用内存 %1$d/%2$dMB · 桌面 %3$dMB</string>
+
+    <!-- 挡位文案 -->
+    <string name="gear_unknown">未知挡位</string>
+    <string name="gear_park">驻车挡</string>
+    <string name="gear_reverse">倒车挡</string>
+    <string name="gear_neutral">空挡</string>
+    <string name="gear_drive">前进挡</string>
+    <string name="gear_numbered">%1$s 挡</string>
+
+    <!-- 交互弹窗与提示 -->
+    <string name="toast_apps_refreshed">已刷新车机应用列表</string>
+    <string name="toast_brightness_window_only">当前仅调节桌面亮度；如需系统全局亮度请在「诊断与设置」中授权</string>
+    <string name="toast_launch_failed">无法启动 %1$s</string>
+    <string name="toast_app_details_unavailable">当前系统未提供应用详情页</string>
+    <string name="dialog_pin_app">置顶到左侧快捷栏</string>
+    <string name="dialog_unpin_app">取消左侧快捷置顶</string>
+    <string name="dialog_app_info">打开应用信息（原生详情）</string>
+    <string name="dialog_hide_app">从桌面隐藏该应用</string>
+    <string name="dialog_cancel">取消</string>
+    <string name="toast_pinned">已置顶 %1$s</string>
+    <string name="toast_unpinned">已取消置顶 %1$s</string>
+    <string name="toast_hidden">已隐藏 %1$s，可在「诊断与设置」中恢复</string>
+
+    <!-- 实机探针与设置页 -->
+    <string name="diag_back">返回桌面</string>
+    <string name="diag_title">车机实机探针与双联屏设置</string>
+    <string name="diag_scanning_summary">正在扫描车机硬件、双屏参数与 VHAL 接口...</string>
+    <string name="diag_scanning_body">正在采集中，请稍候...</string>
+    <string name="diag_rescan">重新探测</string>
+    <string name="diag_copy">复制全文</string>
+    <string name="diag_export">导出报告</string>
+    <string name="diag_dock_padding_title">原厂左侧常驻 Dock 避让留白</string>
+    <string name="diag_dock_inset_auto">叠加系统 Insets (%1$dpx)</string>
+    <string name="diag_dock_inset_manual">仅手动留白</string>
+    <string name="diag_dock_padding_value">当前额外留白: %1$d dp（%2$s）</string>
+    <string name="diag_auto_inset_switch">自动叠加系统 WindowInsets</string>
+    <string name="diag_grid_columns_title">右侧应用网格列数</string>
+    <string name="diag_language_title">应用语言</string>
+    <string name="diag_lang_system">跟随系统</string>
+    <string name="diag_cols_4">4 列 × 2 行（推荐）</string>
+    <string name="diag_cols_5">5 列 × 2 行</string>
+    <string name="diag_gear_overlay_switch">换挡时弹出居中大字浮层</string>
+    <string name="diag_restore_hidden">恢复已隐藏应用 (%1$d)</string>
+    <string name="diag_set_default_home">打开系统默认桌面设置 (HOME)</string>
+    <string name="diag_grant_brightness">授权系统全局亮度调节</string>
+    <string name="diag_open_settings">打开 Android 原生系统设置</string>
+    <string name="diag_clear_cache">释放图标内存缓存</string>
+    <string name="diag_export_hint">上车后点击「导出报告」，可用 adb pull 或文件管理器把探测数据带回继续深度适配。</string>
+    <string name="diag_export_done">已导出报告：%1$s</string>
+    <string name="toast_report_copied">已复制完整探测报告到剪贴板</string>
+    <string name="toast_report_exported">已导出至 %1$s</string>
+    <string name="toast_report_export_failed">导出失败: %1$s</string>
+    <string name="toast_hidden_restored">已恢复全部隐藏应用</string>
+    <string name="toast_home_adb_tip">请通过 scripts/monza_adb_tune.sh set-home 设置默认桌面</string>
+    <string name="toast_brightness_granted">已获得系统全局亮度调节权限</string>
+    <string name="toast_brightness_adb_tip">可使用 ADB 授权：scripts/monza_adb_tune.sh grant</string>
+    <string name="toast_settings_unavailable">无法直接打开系统设置，可通过 *#111#* 原生设置入口进入</string>
+    <string name="toast_cache_cleared">已释放桌面图标内存缓存</string>
+
+    <!-- 探测报告摘要字段 -->
+    <string name="diag_summary_format">Android %1$s | %2$d 屏 | 可用内存 %3$d/%4$dMB | %5$s</string>
+    <string name="diag_vhal_count">共发现 %1$d 项 VHAL 属性（含 Vendor %2$d 项）</string>
+    <string name="diag_perm_granted">已授权</string>
+    <string name="diag_perm_denied">未授权</string>
+    <string name="diag_home_none">未指定</string>
+    <string name="diag_home_error">查询失败</string>
+</resources>

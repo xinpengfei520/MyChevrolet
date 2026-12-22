@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyChevrolet</string>
+    <string name="cockpit_model_badge">MONZA 2024</string>
+    <string name="clock_date_format">M월 d일 EEEE</string>
+
+    <!-- 메인 콕핏 대시보드 -->
+    <string name="main_current_gear">현재 기어</string>
+    <string name="gear_demo_hint">변속 데모 (기어 카드를 탭하여 전환)</string>
+    <string name="gear_demo_suffix">%1$s · 데모</string>
+    <string name="apps_title">전체 앱</string>
+    <string name="apps_title_count">전체 앱 (%1$d)</string>
+    <string name="btn_refresh">새로고침</string>
+    <string name="btn_diagnostics">진단 및 설정</string>
+    <string name="btn_prev_page">이전</string>
+    <string name="btn_next_page">다음</string>
+    <string name="pager_tip">좌우 스와이프 또는 버튼으로 페이지 이동 · 아이콘 길게 눌러 고정/숨김</string>
+    <string name="brightness_label">화면 밝기</string>
+    <string name="pinned_title">빠른 실행</string>
+    <string name="speed_unit">km/h</string>
+
+    <!-- 차량 텔레메트리 및 메모리 -->
+    <string name="car_status_initializing">차량 API 초기화 중...</string>
+    <string name="car_status_connecting">차량 API 연결 중...</string>
+    <string name="car_status_connected">VHAL 연결됨 (%1$d 항목)</string>
+    <string name="car_status_permission_denied">차량 권한 제한 · 탭하여 진단</string>
+    <string name="car_status_unavailable">기어 탭으로 데모 · 탭하여 진단</string>
+    <string name="car_status_error">차량 API 미연결 · 탭하여 진단</string>
+    <string name="memory_checking">메모리 확인 중...</string>
+    <string name="memory_badge_format">여유 %1$d/%2$dMB · 앱 %3$dMB</string>
+
+    <!-- 기어 표시 -->
+    <string name="gear_unknown">알 수 없음</string>
+    <string name="gear_park">주차</string>
+    <string name="gear_reverse">후진</string>
+    <string name="gear_neutral">중립</string>
+    <string name="gear_drive">주행</string>
+    <string name="gear_numbered">%1$s단</string>
+
+    <!-- 앱 조작 및 토스트 -->
+    <string name="toast_apps_refreshed">앱 목록을 새로고침했습니다</string>
+    <string name="toast_brightness_window_only">런처 밝기만 조절되었습니다. 전역 밝기는 [진단 및 설정]에서 권한을 허용하세요</string>
+    <string name="toast_launch_failed">%1$s 앱을 실행할 수 없습니다</string>
+    <string name="toast_app_details_unavailable">시스템 앱 정보 화면을 열 수 없습니다</string>
+    <string name="dialog_pin_app">좌측 빠른 실행에 고정</string>
+    <string name="dialog_unpin_app">좌측 빠른 실행 고정 해제</string>
+    <string name="dialog_app_info">앱 정보 열기</string>
+    <string name="dialog_hide_app">런처에서 숨기기</string>
+    <string name="dialog_cancel">취소</string>
+    <string name="toast_pinned">%1$s 고정됨</string>
+    <string name="toast_unpinned">%1$s 고정 해제됨</string>
+    <string name="toast_hidden">%1$s 숨김 처리됨 ([진단 및 설정]에서 복원 가능)</string>
+
+    <!-- 실차 진단 및 설정 화면 -->
+    <string name="diag_back">돌아가기</string>
+    <string name="diag_title">차량 진단 프로브 및 듀얼 스크린 설정</string>
+    <string name="diag_scanning_summary">하드웨어, 디스플레이 및 VHAL 속성을 스캔 중...</string>
+    <string name="diag_scanning_body">진단 정보를 수집 중입니다...</string>
+    <string name="diag_rescan">다시 스캔</string>
+    <string name="diag_copy">복사</string>
+    <string name="diag_export">내보내기</string>
+    <string name="diag_dock_padding_title">순정 좌측 고정 독 안전 여백</string>
+    <string name="diag_dock_inset_auto">시스템 Insets 자동 적용 (%1$dpx)</string>
+    <string name="diag_dock_inset_manual">수동 여백만 사용</string>
+    <string name="diag_dock_padding_value">좌측 추가 여백: %1$d dp (%2$s)</string>
+    <string name="diag_auto_inset_switch">시스템 WindowInsets 자동 합산</string>
+    <string name="diag_grid_columns_title">앱 그리드 열 수</string>
+    <string name="diag_language_title">앱 언어</string>
+    <string name="diag_lang_system">시스템</string>
+    <string name="diag_cols_4">4열 × 2행 (권장)</string>
+    <string name="diag_cols_5">5열 × 2행</string>
+    <string name="diag_gear_overlay_switch">변속 시 중앙 대형 HUD 표시</string>
+    <string name="diag_restore_hidden">숨긴 앱 모두 복원 (%1$d)</string>
+    <string name="diag_set_default_home">기본 홈 런처 설정 (HOME)</string>
+    <string name="diag_grant_brightness">시스템 밝기 조절 권한 허용</string>
+    <string name="diag_open_settings">Android 기본 설정 열기</string>
+    <string name="diag_clear_cache">아이콘 메모리 캐시 비우기</string>
+    <string name="diag_export_hint">차량에서 [내보내기]를 누른 뒤 ADB 또는 파일 관리자로 monza_probe_report.txt를 가져오세요.</string>
+    <string name="diag_export_done">내보내기 완료: %1$s</string>
+    <string name="toast_report_copied">진단 리포트가 클립보드에 복사되었습니다</string>
+    <string name="toast_report_exported">%1$s에 저장되었습니다</string>
+    <string name="toast_report_export_failed">내보내기 실패: %1$s</string>
+    <string name="toast_hidden_restored">숨긴 앱을 모두 복원했습니다</string>
+    <string name="toast_home_adb_tip">scripts/monza_adb_tune.sh set-home 명령으로 기본 런처를 설정하세요</string>
+    <string name="toast_brightness_granted">시스템 밝기 조절 권한이 이미 허용되어 있습니다</string>
+    <string name="toast_brightness_adb_tip">ADB 권한 허용: scripts/monza_adb_tune.sh grant</string>
+    <string name="toast_settings_unavailable">설정을 직접 열 수 없습니다. *#111#* 엔지니어링 메뉴에서 진입하세요</string>
+    <string name="toast_cache_cleared">아이콘 메모리 캐시를 비웠습니다</string>
+
+    <!-- 진단 요약 필드 -->
+    <string name="diag_summary_format">Android %1$s | 화면 %2$d개 | 여유 %3$d/%4$dMB | %5$s</string>
+    <string name="diag_vhal_count">VHAL 속성 %1$d개 (Vendor %2$d개)</string>
+    <string name="diag_perm_granted">허용됨</string>
+    <string name="diag_perm_denied">미허용</string>
+    <string name="diag_home_none">미지정</string>
+    <string name="diag_home_error">조회 실패</string>
+</resources>

@@ -1,18 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">MyChevrolet</string>
-    <string name="main_current_gear">当前挡位</string>
     <string name="cockpit_model_badge">MONZA 2024</string>
-    <string name="apps_title">全部应用</string>
-    <string name="btn_refresh">刷新</string>
-    <string name="btn_diagnostics">诊断与设置</string>
-    <string name="btn_demo_gear">模拟换挡</string>
-    <string name="btn_prev_page">上一页</string>
-    <string name="btn_next_page">下一页</string>
-    <string name="pager_tip">左右滑动或点击翻页 · 长按应用图标可置顶/隐藏</string>
-    <string name="brightness_label">屏幕亮度</string>
-    <string name="pinned_title">常用快捷入口</string>
-    <string name="diag_title">车机实机探针与双联屏设置</string>
-    <string name="diag_rescan">重新探测</string>
-    <string name="diag_export">导出报告</string>
-    <string name="diag_copy">复制全文</string>
+    <string name="clock_date_format">EEE, MMM d</string>
+
+    <!-- Main cockpit dashboard -->
+    <string name="main_current_gear">Current Gear</string>
+    <string name="gear_demo_hint">Shift Demo (Tap gear card to cycle)</string>
+    <string name="gear_demo_suffix">%1$s · Demo</string>
+    <string name="apps_title">All Apps</string>
+    <string name="apps_title_count">All Apps (%1$d)</string>
+    <string name="btn_refresh">Refresh</string>
+    <string name="btn_diagnostics">Diagnostics</string>
+    <string name="btn_prev_page">Prev</string>
+    <string name="btn_next_page">Next</string>
+    <string name="pager_tip">Swipe or tap arrows to flip pages · Long-press icon to pin or hide</string>
+    <string name="brightness_label">Brightness</string>
+    <string name="pinned_title">Quick Shortcuts</string>
+    <string name="speed_unit">km/h</string>
+
+    <!-- Vehicle telemetry & memory -->
+    <string name="car_status_initializing">Initializing vehicle API...</string>
+    <string name="car_status_connecting">Connecting vehicle API...</string>
+    <string name="car_status_connected">VHAL Connected (%1$d)</string>
+    <string name="car_status_permission_denied">Car permission restricted · Tap</string>
+    <string name="car_status_unavailable">Tap gear to demo · Tap to probe</string>
+    <string name="car_status_error">Car API offline · Tap to probe</string>
+    <string name="memory_checking">Checking RAM...</string>
+    <string name="memory_badge_format">Free %1$d/%2$d MB · App %3$d MB</string>
+
+    <!-- Gear labels -->
+    <string name="gear_unknown">Unknown</string>
+    <string name="gear_park">Park</string>
+    <string name="gear_reverse">Reverse</string>
+    <string name="gear_neutral">Neutral</string>
+    <string name="gear_drive">Drive</string>
+    <string name="gear_numbered">Gear %1$s</string>
+
+    <!-- App interactions & toasts -->
+    <string name="toast_apps_refreshed">App list refreshed</string>
+    <string name="toast_brightness_window_only">Adjusted launcher brightness only. Grant system permission in Diagnostics.</string>
+    <string name="toast_launch_failed">Unable to launch %1$s</string>
+    <string name="toast_app_details_unavailable">System App Info is unavailable</string>
+    <string name="dialog_pin_app">Pin to left quick bar</string>
+    <string name="dialog_unpin_app">Unpin from left quick bar</string>
+    <string name="dialog_app_info">Open App Info</string>
+    <string name="dialog_hide_app">Hide from launcher</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="toast_pinned">Pinned %1$s</string>
+    <string name="toast_unpinned">Unpinned %1$s</string>
+    <string name="toast_hidden">Hidden %1$s (restore in Diagnostics)</string>
+
+    <!-- Diagnostics & Settings screen -->
+    <string name="diag_back">Back</string>
+    <string name="diag_title">Vehicle Probe &amp; Dual-Screen Settings</string>
+    <string name="diag_scanning_summary">Scanning hardware, displays, and VHAL properties...</string>
+    <string name="diag_scanning_body">Collecting diagnostics, please wait...</string>
+    <string name="diag_rescan">Rescan</string>
+    <string name="diag_copy">Copy</string>
+    <string name="diag_export">Export</string>
+    <string name="diag_dock_padding_title">Left OEM Dock Safe Padding</string>
+    <string name="diag_dock_inset_auto">Auto Insets (%1$d px)</string>
+    <string name="diag_dock_inset_manual">Manual only</string>
+    <string name="diag_dock_padding_value">Extra left padding: %1$d dp (%2$s)</string>
+    <string name="diag_auto_inset_switch">Combine system WindowInsets</string>
+    <string name="diag_grid_columns_title">App Grid Columns</string>
+    <string name="diag_language_title">App Language</string>
+    <string name="diag_lang_system">System</string>
+    <string name="diag_cols_4">4 × 2 (Default)</string>
+    <string name="diag_cols_5">5 × 2</string>
+    <string name="diag_gear_overlay_switch">Show Gear Shift HUD Overlay</string>
+    <string name="diag_restore_hidden">Restore Hidden Apps (%1$d)</string>
+    <string name="diag_set_default_home">Default Home Launcher Settings</string>
+    <string name="diag_grant_brightness">Grant System Brightness Permission</string>
+    <string name="diag_open_settings">Open Android System Settings</string>
+    <string name="diag_clear_cache">Clear Icon Memory Cache</string>
+    <string name="diag_export_hint">Tap "Export" in-car, then pull monza_probe_report.txt via ADB or File Manager.</string>
+    <string name="diag_export_done">Exported: %1$s</string>
+    <string name="toast_report_copied">Diagnostics report copied to clipboard</string>
+    <string name="toast_report_exported">Exported to %1$s</string>
+    <string name="toast_report_export_failed">Export failed: %1$s</string>
+    <string name="toast_hidden_restored">All hidden apps restored</string>
+    <string name="toast_home_adb_tip">Use scripts/monza_adb_tune.sh set-home to switch default launcher</string>
+    <string name="toast_brightness_granted">System brightness permission already granted</string>
+    <string name="toast_brightness_adb_tip">Grant via ADB: scripts/monza_adb_tune.sh grant</string>
+    <string name="toast_settings_unavailable">Cannot open Settings directly; use *#111#* native Settings entry</string>
+    <string name="toast_cache_cleared">Icon cache cleared</string>
+
+    <!-- Diagnostics report fields -->
+    <string name="diag_summary_format">Android %1$s | %2$d display(s) | Free %3$d/%4$d MB | %5$s</string>
+    <string name="diag_vhal_count">Found %1$d VHAL properties (%2$d vendor)</string>
+    <string name="diag_perm_granted">GRANTED</string>
+    <string name="diag_perm_denied">DENIED</string>
+    <string name="diag_home_none">None</string>
+    <string name="diag_home_error">Query failed</string>
 </resources>

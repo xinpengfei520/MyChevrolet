@@ -108,7 +108,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                 currentPageIndex = currentPageIndex.coerceIn(0, totalPageCount - 1)
                 updatePageIndicators()
                 renderPinnedApps(state.pinnedApps)
-                mBinding.tvAppsTitle.text = "全部应用 (${state.visibleApps.size})"
+                mBinding.tvAppsTitle.text = getString(R.string.apps_title_count, state.visibleApps.size)
             }
         }
 
@@ -236,7 +236,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                 if (!wroteSystem) {
                     Toast.makeText(
                         this@MainActivity,
-                        "当前仅调节桌面亮度；如需系统全局亮度请在「诊断与设置」中授权",
+                        getString(R.string.toast_brightness_window_only),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -256,7 +256,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
     private fun setupClickActions() {
         mBinding.btnRefresh.onThrottledClick(600L) {
             viewModel.getLocalAppList()
-            Toast.makeText(this, "已刷新车机应用列表", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_apps_refreshed), Toast.LENGTH_SHORT).show()
         }
 
         mBinding.btnDiagnostics.onThrottledClick(500L) {
@@ -364,12 +364,13 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
 
     private fun renderVehicleState(state: VehicleState) {
         val gearColor = ContextCompat.getColor(this, resolveGearColorRes(state.gear))
+        val gearLabel = resolveGearLabel(state.gear)
         mBinding.tvGearCode.text = state.gear.shortLabel
         mBinding.tvGearCode.setTextColor(gearColor)
         mBinding.tvGearLabel.text = if (state.isDemoMode) {
-            "${state.gear.chineseLabel} · 演示"
+            getString(R.string.gear_demo_suffix, gearLabel)
         } else {
-            state.gear.chineseLabel
+            gearLabel
         }
 
         mBinding.tvSpeedValue.text = state.speedKmh?.let {
@@ -377,20 +378,22 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
         } ?: "--"
 
         mBinding.tvCarStatus.text = when (state.connectionStatus) {
-            CarConnectionStatus.CONNECTED -> "VHAL 已连接 (${state.subscribedProperties.size} 项)"
-            CarConnectionStatus.PERMISSION_DENIED -> "车控权限受限 · 点此诊断"
-            CarConnectionStatus.UNAVAILABLE -> "待实机探测 · 点挡位可演示"
-            CarConnectionStatus.ERROR -> "未连车控 · 点此探测"
-            CarConnectionStatus.CONNECTING -> "车控连接中..."
+            CarConnectionStatus.CONNECTED -> getString(R.string.car_status_connected, state.subscribedProperties.size)
+            CarConnectionStatus.PERMISSION_DENIED -> getString(R.string.car_status_permission_denied)
+            CarConnectionStatus.UNAVAILABLE -> getString(R.string.car_status_unavailable)
+            CarConnectionStatus.ERROR -> getString(R.string.car_status_error)
+            CarConnectionStatus.CONNECTING -> getString(R.string.car_status_connecting)
         }
     }
 
     private fun showGearOverlay(gear: GearPosition, isDemo: Boolean) {
         val gearColor = ContextCompat.getColor(this, resolveGearColorRes(gear))
-        mBinding.tvGearOverlayHint.text = if (isDemo) "换挡演示（点击挡位卡片切换）" else "当前挡位"
+        mBinding.tvGearOverlayHint.text = getString(
+            if (isDemo) R.string.gear_demo_hint else R.string.main_current_gear
+        )
         mBinding.currentGearTextView.text = gear.shortLabel
         mBinding.currentGearTextView.setTextColor(gearColor)
-        mBinding.tvGearOverlaySub.text = gear.chineseLabel
+        mBinding.tvGearOverlaySub.text = resolveGearLabel(gear)
 
         mBinding.gearOverlayContainer.visible()
         mBinding.gearOverlayContainer.alpha = 1f
@@ -400,6 +403,17 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
         gearHideJob = lifecycleScope.launch {
             delay(1400L)
             mBinding.gearOverlayContainer.gone()
+        }
+    }
+
+    private fun resolveGearLabel(gear: GearPosition): String {
+        return when (gear) {
+            GearPosition.PARK -> getString(R.string.gear_park)
+            GearPosition.REVERSE -> getString(R.string.gear_reverse)
+            GearPosition.NEUTRAL -> getString(R.string.gear_neutral)
+            GearPosition.DRIVE -> getString(R.string.gear_drive)
+            GearPosition.UNKNOWN -> getString(R.string.gear_unknown)
+            else -> getString(R.string.gear_numbered, gear.shortLabel)
         }
     }
 
@@ -421,12 +435,11 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                 val mem = withContext(Dispatchers.IO) {
                     MonzaDiagnosticsCollector.captureMemorySnapshot(applicationContext)
                 }
-                mBinding.tvMemoryBadge.text = String.format(
-                    Locale.US,
-                    "可用内存 %d/%dMB · 桌面 %.0fMB",
-                    mem.availMb,
-                    mem.totalMb,
-                    mem.appPssMb
+                mBinding.tvMemoryBadge.text = getString(
+                    R.string.memory_badge_format,
+                    mem.availMb.toInt(),
+                    mem.totalMb.toInt(),
+                    mem.appPssMb.toInt()
                 )
                 delay(10_000L)
             }
@@ -449,14 +462,18 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                 fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 runCatching { startActivity(fallback) }
             } else {
-                Toast.makeText(this, "无法启动 ${app.name}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.toast_launch_failed, app.name), Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun showAppActionDialog(app: AppInfoEntity) {
-        val pinAction = if (app.isPinned) "取消左侧快捷置顶" else "置顶到左侧快捷栏"
-        val items = arrayOf(pinAction, "打开应用信息（原生详情）", "从桌面隐藏该应用")
+        val pinAction = getString(if (app.isPinned) R.string.dialog_unpin_app else R.string.dialog_pin_app)
+        val items = arrayOf(
+            pinAction,
+            getString(R.string.dialog_app_info),
+            getString(R.string.dialog_hide_app)
+        )
         AlertDialog.Builder(this)
             .setTitle("${app.name} (${app.packageName})")
             .setItems(items) { _, which ->
@@ -465,7 +482,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                         val pinned = viewModel.togglePin(app.packageName)
                         Toast.makeText(
                             this,
-                            if (pinned) "已置顶 ${app.name}" else "已取消置顶 ${app.name}",
+                            getString(if (pinned) R.string.toast_pinned else R.string.toast_unpinned, app.name),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -478,7 +495,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                             }
                             startActivity(intent)
                         }.onFailure {
-                            Toast.makeText(this, "当前系统未提供应用详情页", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(this, getString(R.string.toast_app_details_unavailable), Toast.LENGTH_SHORT).show()
                         }
                     }
 
@@ -486,13 +503,13 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                         viewModel.hideApp(app.packageName)
                         Toast.makeText(
                             this,
-                            "已隐藏 ${app.name}，可在「诊断与设置」中恢复",
+                            getString(R.string.toast_hidden, app.name),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
             }
-            .setNegativeButton("取消", null)
+            .setNegativeButton(R.string.dialog_cancel, null)
             .show()
     }
 

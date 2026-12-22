@@ -27,7 +27,7 @@
             android:paddingTop="8dp"
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
-            android:text="返回桌面"
+            android:text="@string/diag_back"
             android:textColor="@color/cockpit_text_primary"
             android:textSize="14sp" />
 
@@ -53,7 +53,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="正在扫描车机硬件、双屏参数与 VHAL 接口..."
+                android:text="@string/diag_scanning_summary"
                 android:textColor="@color/chevy_ice_blue"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -132,7 +132,114 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="原厂左侧常驻 Dock 避让留白"
+                    android:text="@string/diag_language_title"
+                    android:textColor="@color/cockpit_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnLangSystem"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_cockpit_pill_gold"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:padding="7dp"
+                        android:text="@string/diag_lang_system"
+                        android:textColor="@color/chevy_gold"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btnLangEn"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_cockpit_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:padding="7dp"
+                        android:text="English"
+                        android:textColor="@color/cockpit_text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btnLangZh"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_cockpit_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:padding="7dp"
+                        android:text="简体中文"
+                        android:textColor="@color/cockpit_text_primary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/btnLangJa"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_cockpit_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:padding="7dp"
+                        android:text="日本語"
+                        android:textColor="@color/cockpit_text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/btnLangKo"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_cockpit_pill"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:maxLines="1"
+                        android:padding="7dp"
+                        android:text="한국어"
+                        android:textColor="@color/cockpit_text_primary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:background="@color/cockpit_divider" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/diag_dock_padding_title"
                     android:textColor="@color/cockpit_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -142,9 +249,10 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="当前额外留白: 0 dp（叠加系统 Insets）"
+                    android:text="@string/diag_dock_padding_title"
                     android:textColor="@color/cockpit_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="12sp"
+                    tools:text="Extra left padding: 0 dp" />
 
                 <SeekBar
                     android:id="@+id/seekLeftDockPadding"
@@ -162,7 +270,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
                     android:checked="true"
-                    android:text="自动叠加系统 WindowInsets"
+                    android:text="@string/diag_auto_inset_switch"
                     android:textColor="@color/cockpit_text_secondary"
                     android:textSize="13sp" />
 
@@ -176,7 +284,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="右侧应用网格列数"
+                    android:text="@string/diag_grid_columns_title"
                     android:textColor="@color/cockpit_text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -197,7 +305,7 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:padding="8dp"
-                        android:text="4 列 × 2 行（推荐）"
+                        android:text="@string/diag_cols_4"
                         android:textColor="@color/chevy_gold"
                         android:textSize="12sp" />
 
@@ -212,7 +320,7 @@
                         android:focusable="true"
                         android:gravity="center"
                         android:padding="8dp"
-                        android:text="5 列 × 2 行"
+                        android:text="@string/diag_cols_5"
                         android:textColor="@color/cockpit_text_primary"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -229,7 +337,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="换挡时弹出居中大字浮层"
+                    android:text="@string/diag_gear_overlay_switch"
                     android:textColor="@color/cockpit_text_primary"
                     android:textSize="13sp" />
 
@@ -243,9 +351,10 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:padding="9dp"
-                    android:text="恢复已隐藏应用 (0)"
+                    android:text="@string/diag_restore_hidden"
                     android:textColor="@color/cockpit_text_primary"
-                    android:textSize="13sp" />
+                    android:textSize="13sp"
+                    tools:text="Restore Hidden Apps (0)" />
 
                 <TextView
                     android:id="@+id/btnSetDefaultHome"
@@ -257,7 +366,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:padding="9dp"
-                    android:text="打开系统默认桌面设置 (HOME)"
+                    android:text="@string/diag_set_default_home"
                     android:textColor="@color/cockpit_text_primary"
                     android:textSize="13sp" />
 
@@ -271,7 +380,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:padding="9dp"
-                    android:text="授权系统全局亮度调节"
+                    android:text="@string/diag_grant_brightness"
                     android:textColor="@color/cockpit_text_primary"
                     android:textSize="13sp" />
 
@@ -285,7 +394,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:padding="9dp"
-                    android:text="打开 Android 原生系统设置"
+                    android:text="@string/diag_open_settings"
                     android:textColor="@color/cockpit_text_primary"
                     android:textSize="13sp" />
 
@@ -299,7 +408,7 @@
                     android:focusable="true"
                     android:gravity="center"
                     android:padding="9dp"
-                    android:text="释放图标内存缓存"
+                    android:text="@string/diag_clear_cache"
                     android:textColor="@color/cockpit_text_secondary"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -320,7 +429,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="上车后点击「导出报告」，可用 adb pull 或文件管理器把探测数据带回继续深度适配。"
+                android:text="@string/diag_export_hint"
                 android:textColor="@color/chevy_gold"
                 android:textSize="12sp" />
 
@@ -335,7 +444,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="monospace"
                     android:lineSpacingExtra="2dp"
-                    android:text="正在采集中..."
+                    android:text="@string/diag_scanning_body"
                     android:textColor="@color/cockpit_text_primary"
                     android:textIsSelectable="true"
                     android:textSize="12sp" />

@@ -19,6 +19,7 @@ import com.vance.xin.my.chevrolet.diagnostics.MonzaDiagnosticsCollector
 import com.vance.xin.my.chevrolet.ext.onThrottledClick
 import com.vance.xin.my.chevrolet.utils.AppIconCache
 import com.vance.xin.my.chevrolet.utils.BrightnessHelper
+import com.vance.xin.my.chevrolet.utils.LocaleHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -90,7 +91,7 @@ class DiagnosticsActivity : BaseBindingActivity<ActivityDiagnosticsBinding>() {
             if (latestReportText.isBlank()) return@onThrottledClick
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("monza_probe_report", latestReportText))
-            Toast.makeText(this, "已复制完整探测报告到剪贴板", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_report_copied), Toast.LENGTH_SHORT).show()
         }
 
         mBinding.btnExportReport.onThrottledClick(600L) {
@@ -100,16 +101,26 @@ class DiagnosticsActivity : BaseBindingActivity<ActivityDiagnosticsBinding>() {
                     MonzaDiagnosticsCollector.exportReport(this@DiagnosticsActivity, latestReportText)
                 }
                 result.onSuccess { file ->
-                    mBinding.tvExportStatus.text = "已导出报告：${file.absolutePath}"
-                    Toast.makeText(this@DiagnosticsActivity, "已导出至 ${file.name}", Toast.LENGTH_LONG).show()
+                    mBinding.tvExportStatus.text = getString(R.string.diag_export_done, file.absolutePath)
+                    Toast.makeText(
+                        this@DiagnosticsActivity,
+                        getString(R.string.toast_report_exported, file.name),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }.onFailure { err ->
-                    Toast.makeText(this@DiagnosticsActivity, "导出失败: ${err.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this@DiagnosticsActivity,
+                        getString(R.string.toast_report_export_failed, err.message.orEmpty()),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
     }
 
     private fun setupSettingsControls() {
+        setupLanguageControls()
+
         val currentDockDp = prefs.leftDockExtraPaddingDp
         mBinding.seekLeftDockPadding.progress = currentDockDp
         updateDockPaddingLabel(currentDockDp)
@@ -153,7 +164,7 @@ class DiagnosticsActivity : BaseBindingActivity<ActivityDiagnosticsBinding>() {
         mBinding.btnRestoreHidden.onThrottledClick(300L) {
             prefs.clearHiddenPackages()
             updateHiddenCountButton()
-            Toast.makeText(this, "已恢复全部隐藏应用", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_hidden_restored), Toast.LENGTH_SHORT).show()
         }
 
         mBinding.btnSetDefaultHome.onThrottledClick(400L) {
@@ -164,19 +175,19 @@ class DiagnosticsActivity : BaseBindingActivity<ActivityDiagnosticsBinding>() {
                 runCatching {
                     startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 }.onFailure {
-                    Toast.makeText(this, "请通过 scripts/monza_adb_tune.sh set-home 设置默认桌面", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.toast_home_adb_tip), Toast.LENGTH_LONG).show()
                 }
             }
         }
 
         mBinding.btnGrantBrightness.onThrottledClick(400L) {
             if (BrightnessHelper.canWriteSystemSettings(this)) {
-                Toast.makeText(this, "已获得系统全局亮度调节权限", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.toast_brightness_granted), Toast.LENGTH_SHORT).show()
             } else {
                 runCatching {
                     startActivity(BrightnessHelper.buildWriteSettingsIntent(this))
                 }.onFailure {
-                    Toast.makeText(this, "可使用 ADB 授权：scripts/monza_adb_tune.sh grant", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, getString(R.string.toast_brightness_adb_tip), Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -185,20 +196,59 @@ class DiagnosticsActivity : BaseBindingActivity<ActivityDiagnosticsBinding>() {
             runCatching {
                 startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }.onFailure {
-                Toast.makeText(this, "无法直接打开系统设置，可通过 *#111#* 原生设置入口进入", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.toast_settings_unavailable), Toast.LENGTH_LONG).show()
             }
         }
 
         mBinding.btnClearCache.onThrottledClick(400L) {
             AppIconCache.clear()
-            Toast.makeText(this, "已释放桌面图标内存缓存", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_cache_cleared), Toast.LENGTH_SHORT).show()
             runProbeScan()
         }
     }
 
+    private fun setupLanguageControls() {
+        val buttons = listOf(
+            mBinding.btnLangSystem to LauncherPrefs.LANG_SYSTEM,
+            mBinding.btnLangEn to LauncherPrefs.LANG_EN,
+            mBinding.btnLangZh to LauncherPrefs.LANG_ZH_CN,
+            mBinding.btnLangJa to LauncherPrefs.LANG_JA,
+            mBinding.btnLangKo to LauncherPrefs.LANG_KO
+        )
+        val currentTag = LocaleHelper.getCurrentSelectedTag(this)
+        updateLanguageButtons(buttons, currentTag)
+
+        buttons.forEach { (button, tag) ->
+            button.onThrottledClick(300L) {
+                if (LocaleHelper.getCurrentSelectedTag(this) == tag) return@onThrottledClick
+                updateLanguageButtons(buttons, tag)
+                LocaleHelper.setAppLanguage(this, tag)
+            }
+        }
+    }
+
+    private fun updateLanguageButtons(
+        buttons: List<Pair<android.widget.TextView, String>>,
+        selectedTag: String
+    ) {
+        val goldText = ContextCompat.getColor(this, R.color.chevy_gold)
+        val primaryText = ContextCompat.getColor(this, R.color.cockpit_text_primary)
+        buttons.forEach { (button, tag) ->
+            val selected = tag == selectedTag
+            button.setBackgroundResource(
+                if (selected) R.drawable.bg_cockpit_pill_gold else R.drawable.bg_cockpit_pill
+            )
+            button.setTextColor(if (selected) goldText else primaryText)
+        }
+    }
+
     private fun updateDockPaddingLabel(dp: Int) {
-        val autoText = if (prefs.autoSystemLeftInset) "叠加系统 Insets(${insetLeftPx}px)" else "仅手动留白"
-        mBinding.tvDockPaddingValue.text = "当前额外留白: $dp dp（$autoText）"
+        val autoText = if (prefs.autoSystemLeftInset) {
+            getString(R.string.diag_dock_inset_auto, insetLeftPx)
+        } else {
+            getString(R.string.diag_dock_inset_manual)
+        }
+        mBinding.tvDockPaddingValue.text = getString(R.string.diag_dock_padding_value, dp, autoText)
     }
 
     private fun updateColumnButtons(columns: Int) {
@@ -219,16 +269,16 @@ class DiagnosticsActivity : BaseBindingActivity<ActivityDiagnosticsBinding>() {
 
     private fun updateHiddenCountButton() {
         val count = prefs.getHiddenPackages().size
-        mBinding.btnRestoreHidden.text = "恢复已隐藏应用 ($count)"
+        mBinding.btnRestoreHidden.text = getString(R.string.diag_restore_hidden, count)
     }
 
     private fun runProbeScan() {
-        mBinding.tvDiagSummary.text = "正在扫描硬件、双联屏与 VHAL 属性..."
-        mBinding.tvProbeReport.text = "正在采集，请稍候..."
+        mBinding.tvDiagSummary.text = getString(R.string.diag_scanning_summary)
+        mBinding.tvProbeReport.text = getString(R.string.diag_scanning_body)
         lifecycleScope.launch {
             val report = withContext(Dispatchers.IO) {
                 MonzaDiagnosticsCollector.collect(
-                    context = applicationContext,
+                    context = this@DiagnosticsActivity,
                     carController = null,
                     insetLeftPx = insetLeftPx,
                     insetTopPx = insetTopPx,

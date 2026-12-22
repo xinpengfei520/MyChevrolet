@@ -3,6 +3,7 @@ package com.vance.xin.my.chevrolet
 import android.app.Application
 import android.content.ComponentCallbacks2
 import com.vance.xin.my.chevrolet.utils.AppIconCache
+import com.vance.xin.my.chevrolet.utils.LocaleHelper
 import com.vance.xin.my.chevrolet.utils.LogUtils
 
 open class App : Application() {
@@ -15,6 +16,7 @@ open class App : Application() {
     override fun onCreate() {
         super.onCreate()
         application = this
+        LocaleHelper.restoreSavedLocaleOnStartup(this)
     }
 
     override fun onTrimMemory(level: Int) {

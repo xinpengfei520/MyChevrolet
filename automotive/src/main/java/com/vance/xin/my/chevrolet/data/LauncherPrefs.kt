@@ -32,6 +32,14 @@ class LauncherPrefs(context: Context) {
         get() = sp.getBoolean(KEY_SHOW_GEAR_OVERLAY, true)
         set(value) = sp.edit().putBoolean(KEY_SHOW_GEAR_OVERLAY, value).apply()
 
+    /**
+     * 应用内语言设置标签："" 表示跟随系统，其余支持 "en"、"zh-CN"、"ja"、"ko"
+     * 主要用于 Android 10 (API 29) 实车冷启动恢复用户所选语言。
+     */
+    var appLanguageTag: String
+        get() = sp.getString(KEY_APP_LANGUAGE_TAG, LANG_SYSTEM).orEmpty()
+        set(value) = sp.edit().putString(KEY_APP_LANGUAGE_TAG, value).apply()
+
     /** 左侧快捷栏置顶应用包名（按顺序，最多 4 个） */
     fun getPinnedPackages(): List<String> {
         val raw = sp.getString(KEY_PINNED_PACKAGES, "").orEmpty()
@@ -87,11 +95,18 @@ class LauncherPrefs(context: Context) {
         private const val KEY_AUTO_SYSTEM_LEFT_INSET = "auto_system_left_inset"
         private const val KEY_GRID_COLUMNS = "grid_columns"
         private const val KEY_SHOW_GEAR_OVERLAY = "show_gear_overlay"
+        private const val KEY_APP_LANGUAGE_TAG = "app_language_tag"
         private const val KEY_PINNED_PACKAGES = "pinned_packages"
         private const val KEY_HIDDEN_PACKAGES = "hidden_packages"
 
         const val DEFAULT_LEFT_DOCK_DP = 0
         const val DEFAULT_GRID_COLUMNS = 4
         const val MAX_PINNED = 4
+
+        const val LANG_SYSTEM = ""
+        const val LANG_EN = "en"
+        const val LANG_ZH_CN = "zh-CN"
+        const val LANG_JA = "ja"
+        const val LANG_KO = "ko"
     }
 }

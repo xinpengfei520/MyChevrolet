@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MyChevrolet</string>
+    <string name="cockpit_model_badge">MONZA 2024</string>
+    <string name="clock_date_format">M月d日(E)</string>
+
+    <!-- メインコックピット -->
+    <string name="main_current_gear">現在のギア</string>
+    <string name="gear_demo_hint">シフトデモ（カードをタップして切替）</string>
+    <string name="gear_demo_suffix">%1$s · デモ</string>
+    <string name="apps_title">すべてのアプリ</string>
+    <string name="apps_title_count">すべてのアプリ (%1$d)</string>
+    <string name="btn_refresh">更新</string>
+    <string name="btn_diagnostics">診断・設定</string>
+    <string name="btn_prev_page">前へ</string>
+    <string name="btn_next_page">次へ</string>
+    <string name="pager_tip">左右スワイプまたはボタンでページ切替 · アイコン長押しで固定/非表示</string>
+    <string name="brightness_label">画面輝度</string>
+    <string name="pinned_title">クイック起動</string>
+    <string name="speed_unit">km/h</string>
+
+    <!-- 車両テレメトリ・メモリ -->
+    <string name="car_status_initializing">車両 API 初期化中...</string>
+    <string name="car_status_connecting">車両 API 接続中...</string>
+    <string name="car_status_connected">VHAL 接続済み (%1$d 件)</string>
+    <string name="car_status_permission_denied">車両権限が制限中 · タップで診断</string>
+    <string name="car_status_unavailable">ギアタップでデモ · タップで診断</string>
+    <string name="car_status_error">車両 API 未接続 · タップで診断</string>
+    <string name="memory_checking">メモリ確認中...</string>
+    <string name="memory_badge_format">空き %1$d/%2$dMB · アプリ %3$dMB</string>
+
+    <!-- ギア表示 -->
+    <string name="gear_unknown">不明</string>
+    <string name="gear_park">パーキング</string>
+    <string name="gear_reverse">リバース</string>
+    <string name="gear_neutral">ニュートラル</string>
+    <string name="gear_drive">ドライブ</string>
+    <string name="gear_numbered">%1$s 速</string>
+
+    <!-- アプリ操作・トースト -->
+    <string name="toast_apps_refreshed">アプリ一覧を更新しました</string>
+    <string name="toast_brightness_window_only">ランチャー輝度のみ変更。システム全体へ反映するには「診断・設定」で許可してください</string>
+    <string name="toast_launch_failed">%1$s を起動できませんでした</string>
+    <string name="toast_app_details_unavailable">アプリ情報画面を開けませんでした</string>
+    <string name="dialog_pin_app">左クイックバーに固定</string>
+    <string name="dialog_unpin_app">左クイックバーの固定を解除</string>
+    <string name="dialog_app_info">アプリ情報を開く</string>
+    <string name="dialog_hide_app">ランチャーから非表示にする</string>
+    <string name="dialog_cancel">キャンセル</string>
+    <string name="toast_pinned">%1$s を固定しました</string>
+    <string name="toast_unpinned">%1$s の固定を解除しました</string>
+    <string name="toast_hidden">%1$s を非表示にしました（「診断・設定」で復元可能）</string>
+
+    <!-- 実機診断・設定画面 -->
+    <string name="diag_back">戻る</string>
+    <string name="diag_title">実機プローブ・デュアル画面設定</string>
+    <string name="diag_scanning_summary">ハードウェア・ディスプレイ・VHAL をスキャン中...</string>
+    <string name="diag_scanning_body">診断データを収集中...</string>
+    <string name="diag_rescan">再スキャン</string>
+    <string name="diag_copy">コピー</string>
+    <string name="diag_export">エクスポート</string>
+    <string name="diag_dock_padding_title">純正左常駐ドック余白</string>
+    <string name="diag_dock_inset_auto">自動 Insets (%1$dpx)</string>
+    <string name="diag_dock_inset_manual">手動余白のみ</string>
+    <string name="diag_dock_padding_value">左追加余白: %1$d dp（%2$s）</string>
+    <string name="diag_auto_inset_switch">システム WindowInsets を自動加算</string>
+    <string name="diag_grid_columns_title">アプリグリッド列数</string>
+    <string name="diag_language_title">アプリ言語</string>
+    <string name="diag_lang_system">システム</string>
+    <string name="diag_cols_4">4 列 × 2 行（推奨）</string>
+    <string name="diag_cols_5">5 列 × 2 行</string>
+    <string name="diag_gear_overlay_switch">シフト変更時に中央 HUD を表示</string>
+    <string name="diag_restore_hidden">非表示アプリをすべて復元 (%1$d)</string>
+    <string name="diag_set_default_home">デフォルトホーム設定 (HOME)</string>
+    <string name="diag_grant_brightness">システム輝度変更の権限を許可</string>
+    <string name="diag_open_settings">Android 標準設定を開く</string>
+    <string name="diag_clear_cache">アイコンキャッシュを解放</string>
+    <string name="diag_export_hint">実車で「エクスポート」を押し、ADB またはファイル管理から monza_probe_report.txt を取得してください。</string>
+    <string name="diag_export_done">エクスポート完了：%1$s</string>
+    <string name="toast_report_copied">診断レポートをクリップボードにコピーしました</string>
+    <string name="toast_report_exported">%1$s に保存しました</string>
+    <string name="toast_report_export_failed">エクスポート失敗: %1$s</string>
+    <string name="toast_hidden_restored">非表示アプリをすべて復元しました</string>
+    <string name="toast_home_adb_tip">scripts/monza_adb_tune.sh set-home で既定ホームを設定できます</string>
+    <string name="toast_brightness_granted">システム輝度変更の権限はすでに許可されています</string>
+    <string name="toast_brightness_adb_tip">ADB で許可: scripts/monza_adb_tune.sh grant</string>
+    <string name="toast_settings_unavailable">設定を直接開けません。*#111#* の純正設定入口をご利用ください</string>
+    <string name="toast_cache_cleared">アイコンキャッシュを解放しました</string>
+
+    <!-- 診断サマリー -->
+    <string name="diag_summary_format">Android %1$s | %2$d 画面 | 空き %3$d/%4$dMB | %5$s</string>
+    <string name="diag_vhal_count">VHAL プロパティ %1$d 件（Vendor %2$d 件）</string>
+    <string name="diag_perm_granted">許可済み</string>
+    <string name="diag_perm_denied">未許可</string>
+    <string name="diag_home_none">未設定</string>
+    <string name="diag_home_error">取得失敗</string>
+</resources>
