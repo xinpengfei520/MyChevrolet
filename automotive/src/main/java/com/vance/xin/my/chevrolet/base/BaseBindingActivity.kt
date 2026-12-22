@@ -1,13 +1,14 @@
 package com.vance.xin.my.chevrolet.base
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.viewbinding.ViewBinding
+import com.vance.xin.my.chevrolet.R
 import com.vance.xin.my.chevrolet.utils.ViewBindingUtil
 
 /**
@@ -44,35 +45,23 @@ abstract class BaseBindingActivity<VB : ViewBinding> : AppCompatActivity() {
     open fun cancelFullScreen(): Boolean = true
 
     /**
-     * 透明系统栏并保留 WindowInsets 回调，以便准确识别科鲁泽原厂左侧常驻 Dock 与右上状态栏。
-     * 不再强制添加 FLAG_LAYOUT_NO_LIMITS，防止系统栏遮挡交互区域。
+     * 对齐 2024 科鲁泽原厂桌面（com.jsbd.launcher）窗口标志：
+     * 让系统在顶部 60px 状态栏区域原生绘制深色座舱背景（#090D16）并清晰显示白色时间/4G 图标，
+     * 同时自动避让左侧 164px 原厂常驻 Dock，避免全屏标志在定制 CarSystemUI 上产生顶部白条。
      */
     @Suppress("DEPRECATION")
     private fun configureSystemBars() {
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
         window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS)
-        window.statusBarColor = Color.TRANSPARENT
-        window.navigationBarColor = Color.TRANSPARENT
-        if (cancelFullScreen()) {
-            applyImmersiveFlags()
-        }
-    }
-
-    @Suppress("DEPRECATION")
-    private fun applyImmersiveFlags() {
-        window.decorView.systemUiVisibility = (
-            View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        )
+        val cockpitDark = ContextCompat.getColor(this, R.color.cockpit_bg_start)
+        window.statusBarColor = cockpitDark
+        window.navigationBarColor = cockpitDark
+        window.decorView.systemUiVisibility = 0
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus && cancelFullScreen()) {
-            applyImmersiveFlags()
-        }
     }
 
     private var lastClickTime: Long = 0

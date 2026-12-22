@@ -11,12 +11,12 @@ import android.util.LruCache
 /**
  * 面向 3GB RAM 车机的轻量化应用图标缓存
  *
- * 将所有应用图标统一降采样渲染为固定 96x96 px (约 36KB/张)，
- * 总缓存严格限制在 4MB 以内（可容纳 100+ 图标），避免高分辨率 AdaptiveIcon 造成内存抖动。
+ * 将所有应用图标统一降采样渲染为固定 144x144 px (约 81KB/张)，
+ * 总缓存严格限制在 4MB 以内（可容纳 ~50 个高清图标），兼顾 4x2 大图标清晰度与低内存红线。
  */
 object AppIconCache {
 
-    private const val ICON_SIZE_PX = 96
+    private const val ICON_SIZE_PX = 144
     private const val MAX_CACHE_BYTES = 4 * 1024 * 1024 // 4 MB 上限
 
     private val cache = object : LruCache<String, Bitmap>(MAX_CACHE_BYTES) {

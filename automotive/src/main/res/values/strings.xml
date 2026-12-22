@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">MyChevrolet</string>
     <string name="cockpit_model_badge">MONZA 2024</string>
-    <string name="clock_date_format">EEE, MMM d</string>
+    <string name="clock_date_format">EEE, MMM d, yyyy</string>
 
     <!-- Main cockpit dashboard -->
     <string name="main_current_gear">Current Gear</string>
@@ -19,10 +19,31 @@
     <string name="pinned_title">Quick Shortcuts</string>
     <string name="speed_unit">km/h</string>
 
+    <!-- CarPlay media control & hero shortcuts -->
+    <string name="media_idle_title">Now Playing</string>
+    <string name="media_idle_subtitle">Tap to open Music · Supports Kuwo / BT</string>
+    <string name="media_playing_now">Playing Audio</string>
+    <string name="media_playing_subtitle">Tap to open player</string>
+    <string name="media_prev_desc">Previous track</string>
+    <string name="media_play_pause_desc">Play or pause</string>
+    <string name="media_next_desc">Next track</string>
+    <string name="media_listener_service_label">MyChevrolet Media Info</string>
+    <string name="shortcut_nav_default">Navigation</string>
+    <string name="shortcut_link_default">CarPlay / Link</string>
+    <string name="dialog_pick_nav_shortcut">Choose Navigation Shortcut</string>
+    <string name="dialog_pick_link_shortcut">Choose Phone Link Shortcut</string>
+    <string name="dialog_reset_default">Reset Default</string>
+    <string name="toast_shortcut_updated">Updated shortcut to %1$s</string>
+    <string name="toast_music_app_not_found">No music app found</string>
+    <string name="diag_grant_media_access">Grant Live Song Title &amp; Cover Access</string>
+    <string name="toast_media_access_granted">Live media info access is already granted</string>
+    <string name="toast_media_access_adb_tip">Grant via ADB: scripts/monza_adb_tune.sh grant</string>
+
     <!-- Vehicle telemetry & memory -->
     <string name="car_status_initializing">Initializing vehicle API...</string>
     <string name="car_status_connecting">Connecting vehicle API...</string>
     <string name="car_status_connected">VHAL Connected (%1$d)</string>
+    <string name="car_status_rvc_only">R-Gear Linked · Tap gear</string>
     <string name="car_status_permission_denied">Car permission restricted · Tap</string>
     <string name="car_status_unavailable">Tap gear to demo · Tap to probe</string>
     <string name="car_status_error">Car API offline · Tap to probe</string>
@@ -70,6 +91,11 @@
     <string name="diag_cols_4">4 × 2 (Default)</string>
     <string name="diag_cols_5">5 × 2</string>
     <string name="diag_gear_overlay_switch">Show Gear Shift HUD Overlay</string>
+    <string name="diag_floating_back_switch">Show Floating Side Back Button</string>
+    <string name="floating_back_service_label">MyChevrolet Floating Back</string>
+    <string name="accessibility_back_desc">Provides a draggable floating Back dot on screen edge to trigger system Back across all apps.</string>
+    <string name="floating_back_content_desc">Back</string>
+    <string name="toast_floating_back_enable_tip">Enable "MyChevrolet Floating Back" in Accessibility Settings, or run scripts/monza_adb_tune.sh grant</string>
     <string name="diag_restore_hidden">Restore Hidden Apps (%1$d)</string>
     <string name="diag_set_default_home">Default Home Launcher Settings</string>
     <string name="diag_grant_brightness">Grant System Brightness Permission</string>

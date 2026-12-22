@@ -32,6 +32,31 @@ class LauncherPrefs(context: Context) {
         get() = sp.getBoolean(KEY_SHOW_GEAR_OVERLAY, true)
         set(value) = sp.edit().putBoolean(KEY_SHOW_GEAR_OVERLAY, value).apply()
 
+    /** 是否显示全局悬浮返回圆点 */
+    var floatingBackEnabled: Boolean
+        get() = sp.getBoolean(KEY_FLOATING_BACK_ENABLED, true)
+        set(value) = sp.edit().putBoolean(KEY_FLOATING_BACK_ENABLED, value).apply()
+
+    /** 全局悬浮返回圆点记忆 X 坐标（像素，-1 表示默认吸附右侧） */
+    var floatingBackX: Int
+        get() = sp.getInt(KEY_FLOATING_BACK_X, -1)
+        set(value) = sp.edit().putInt(KEY_FLOATING_BACK_X, value).apply()
+
+    /** 全局悬浮返回圆点记忆 Y 坐标（像素，-1 表示默认垂直居中） */
+    var floatingBackY: Int
+        get() = sp.getInt(KEY_FLOATING_BACK_Y, -1)
+        set(value) = sp.edit().putInt(KEY_FLOATING_BACK_Y, value).apply()
+
+    /** 左侧快捷大磁贴 1（导航位）自定义包名，空字符串表示自动匹配高德/导航应用 */
+    var navShortcutPackage: String
+        get() = sp.getString(KEY_NAV_SHORTCUT_PKG, "").orEmpty()
+        set(value) = sp.edit().putString(KEY_NAV_SHORTCUT_PKG, value.trim()).apply()
+
+    /** 左侧快捷大磁贴 2（互联位）自定义包名，空字符串表示自动匹配 CarPlay / HiCar / CarLife / 电话 */
+    var linkShortcutPackage: String
+        get() = sp.getString(KEY_LINK_SHORTCUT_PKG, "").orEmpty()
+        set(value) = sp.edit().putString(KEY_LINK_SHORTCUT_PKG, value.trim()).apply()
+
     /**
      * 应用内语言设置标签："" 表示跟随系统，其余支持 "en"、"zh-CN"、"ja"、"ko"
      * 主要用于 Android 10 (API 29) 实车冷启动恢复用户所选语言。
@@ -95,6 +120,11 @@ class LauncherPrefs(context: Context) {
         private const val KEY_AUTO_SYSTEM_LEFT_INSET = "auto_system_left_inset"
         private const val KEY_GRID_COLUMNS = "grid_columns"
         private const val KEY_SHOW_GEAR_OVERLAY = "show_gear_overlay"
+        private const val KEY_FLOATING_BACK_ENABLED = "floating_back_enabled"
+        private const val KEY_FLOATING_BACK_X = "floating_back_x"
+        private const val KEY_FLOATING_BACK_Y = "floating_back_y"
+        private const val KEY_NAV_SHORTCUT_PKG = "nav_shortcut_pkg"
+        private const val KEY_LINK_SHORTCUT_PKG = "link_shortcut_pkg"
         private const val KEY_APP_LANGUAGE_TAG = "app_language_tag"
         private const val KEY_PINNED_PACKAGES = "pinned_packages"
         private const val KEY_HIDDEN_PACKAGES = "hidden_packages"

@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">MyChevrolet</string>
     <string name="cockpit_model_badge">MONZA 2024</string>
-    <string name="clock_date_format">M월 d일 EEEE</string>
+    <string name="clock_date_format">yyyy년 M월 d일 EEEE</string>
 
     <!-- 메인 콕핏 대시보드 -->
     <string name="main_current_gear">현재 기어</string>
@@ -19,10 +19,31 @@
     <string name="pinned_title">빠른 실행</string>
     <string name="speed_unit">km/h</string>
 
+    <!-- CarPlay 미디어 제어 및 대형 바로가기 -->
+    <string name="media_idle_title">음악 재생</string>
+    <string name="media_idle_subtitle">탭하여 음악 열기 · 블루투스 지원</string>
+    <string name="media_playing_now">오디오 재생 중</string>
+    <string name="media_playing_subtitle">탭하여 플레이어 열기</string>
+    <string name="media_prev_desc">이전 곡</string>
+    <string name="media_play_pause_desc">재생 / 일시정지</string>
+    <string name="media_next_desc">다음 곡</string>
+    <string name="media_listener_service_label">MyChevrolet 재생 정보</string>
+    <string name="shortcut_nav_default">내비게이션</string>
+    <string name="shortcut_link_default">CarPlay / 연결</string>
+    <string name="dialog_pick_nav_shortcut">내비게이션 대형 타일 앱 선택</string>
+    <string name="dialog_pick_link_shortcut">폰 연결 대형 타일 앱 선택</string>
+    <string name="dialog_reset_default">기본값 복원</string>
+    <string name="toast_shortcut_updated">바로가기를 %1$s(으)로 변경했습니다</string>
+    <string name="toast_music_app_not_found">음악 앱을 찾을 수 없습니다</string>
+    <string name="diag_grant_media_access">실시간 곡 제목·앨범 커버 권한 허용</string>
+    <string name="toast_media_access_granted">실시간 미디어 정보 권한이 이미 허용되어 있습니다</string>
+    <string name="toast_media_access_adb_tip">ADB 권한 허용: scripts/monza_adb_tune.sh grant</string>
+
     <!-- 차량 텔레메트리 및 메모리 -->
     <string name="car_status_initializing">차량 API 초기화 중...</string>
     <string name="car_status_connecting">차량 API 연결 중...</string>
     <string name="car_status_connected">VHAL 연결됨 (%1$d 항목)</string>
+    <string name="car_status_rvc_only">R 기어 연동 · 탭하여 데모</string>
     <string name="car_status_permission_denied">차량 권한 제한 · 탭하여 진단</string>
     <string name="car_status_unavailable">기어 탭으로 데모 · 탭하여 진단</string>
     <string name="car_status_error">차량 API 미연결 · 탭하여 진단</string>
@@ -70,6 +91,11 @@
     <string name="diag_cols_4">4열 × 2행 (권장)</string>
     <string name="diag_cols_5">5열 × 2행</string>
     <string name="diag_gear_overlay_switch">변속 시 중앙 대형 HUD 표시</string>
+    <string name="diag_floating_back_switch">화면 측면 플로팅 뒤로가기 버튼 표시</string>
+    <string name="floating_back_service_label">MyChevrolet 플로팅 뒤로가기</string>
+    <string name="accessibility_back_desc">화면 측면에 드래그 가능한 플로팅 원형 버튼을 표시하여 모든 앱에서 시스템 뒤로가기를 실행합니다.</string>
+    <string name="floating_back_content_desc">뒤로가기</string>
+    <string name="toast_floating_back_enable_tip">접근성 설정에서 MyChevrolet 플로팅 뒤로가기를 켜거나 scripts/monza_adb_tune.sh grant 를 실행하세요</string>
     <string name="diag_restore_hidden">숨긴 앱 모두 복원 (%1$d)</string>
     <string name="diag_set_default_home">기본 홈 런처 설정 (HOME)</string>
     <string name="diag_grant_brightness">시스템 밝기 조절 권한 허용</string>

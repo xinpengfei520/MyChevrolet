@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 默认紧凑尺寸（适配高度 < 600dp 的高 DPI 车机或 213dpi 模拟器） -->
+    <integer name="app_grid_rows">2</integer>
+
+    <dimen name="cockpit_outer_padding">14dp</dimen>
+    <dimen name="cockpit_column_gap">14dp</dimen>
+    <dimen name="cockpit_card_gap">10dp</dimen>
+    <dimen name="cockpit_card_pad_h">16dp</dimen>
+    <dimen name="cockpit_card_pad_v">12dp</dimen>
+
+    <!-- 左侧时钟、媒体播放控制、快捷大磁贴与亮度控制栏 -->
+    <dimen name="clock_date_text">14sp</dimen>
+    <dimen name="clock_time_text">28sp</dimen>
+    <dimen name="media_cover_size">46dp</dimen>
+    <dimen name="media_title_text">16sp</dimen>
+    <dimen name="media_subtitle_text">12sp</dimen>
+    <dimen name="media_btn_height">42dp</dimen>
+    <dimen name="media_btn_icon_size">22dp</dimen>
+    <dimen name="media_play_icon_size">26dp</dimen>
+    <dimen name="hero_tile_icon_size">40dp</dimen>
+    <dimen name="hero_tile_title_text">14sp</dimen>
+    <dimen name="brightness_text">13sp</dimen>
+    <dimen name="brightness_percent_text">15sp</dimen>
+    <dimen name="brightness_track_height">10dp</dimen>
+    <dimen name="brightness_thumb_size">28dp</dimen>
+    <dimen name="brightness_step_btn_size">38dp</dimen>
+    <dimen name="pinned_icon_size">46dp</dimen>
+    <dimen name="pinned_label_text">11sp</dimen>
+
+    <!-- 全局悬浮返回圆点 -->
+    <dimen name="floating_back_size">60dp</dimen>
+    <dimen name="floating_back_icon_size">30dp</dimen>
+
+    <!-- 右侧应用分页网格 -->
+    <dimen name="apps_title_text">18sp</dimen>
+    <dimen name="apps_page_info_text">13sp</dimen>
+    <dimen name="pill_button_text">13sp</dimen>
+    <dimen name="pill_pad_h">14dp</dimen>
+    <dimen name="pill_pad_v">7dp</dimen>
+    <dimen name="pager_tip_text">12sp</dimen>
+    <dimen name="page_dot_size">8dp</dimen>
+    <dimen name="app_icon_box_size">76dp</dimen>
+    <dimen name="app_icon_slot_padding">5dp</dimen>
+    <dimen name="app_icon_slot_radius">20dp</dimen>
+    <dimen name="app_icon_radius">16dp</dimen>
+    <dimen name="app_icon_label_text">15sp</dimen>
+    <dimen name="app_icon_label_margin">7dp</dimen>
+
+    <!-- 换挡居中 HUD 浮层 -->
+    <dimen name="gear_hud_width">240dp</dimen>
+    <dimen name="gear_hud_height">220dp</dimen>
+    <dimen name="gear_hud_hint_text">14sp</dimen>
+    <dimen name="gear_hud_code_text">86sp</dimen>
+    <dimen name="gear_hud_sub_text">20sp</dimen>
+
+    <!-- 诊断设置页 -->
+    <dimen name="diag_title_text">18sp</dimen>
+    <dimen name="diag_section_text">14sp</dimen>
+    <dimen name="diag_body_text">13sp</dimen>
+    <dimen name="diag_report_text">12sp</dimen>
+</resources>

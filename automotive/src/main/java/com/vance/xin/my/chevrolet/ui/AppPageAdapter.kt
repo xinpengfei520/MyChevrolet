@@ -25,10 +25,12 @@ class AppPageAdapter(
 
     private var pages: List<List<AppInfoEntity>> = emptyList()
     private var columns: Int = 4
+    private var rows: Int = 2
 
-    fun submitPages(newPages: List<List<AppInfoEntity>>, columnCount: Int) {
+    fun submitPages(newPages: List<List<AppInfoEntity>>, columnCount: Int, rowCount: Int = 2) {
         pages = newPages
         columns = columnCount.coerceIn(4, 5)
+        rows = rowCount.coerceIn(2, 3)
         notifyDataSetChanged()
     }
 
@@ -40,20 +42,19 @@ class AppPageAdapter(
     override fun getItemCount(): Int = pages.size
 
     override fun onBindViewHolder(holder: PageViewHolder, position: Int) {
-        holder.bind(pages[position], columns)
+        holder.bind(pages[position], columns, rows)
     }
 
     inner class PageViewHolder(
         private val binding: ItemAppPageBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(pageApps: List<AppInfoEntity>, columnCount: Int) {
+        fun bind(pageApps: List<AppInfoEntity>, columnCount: Int, rowCount: Int) {
             val grid = binding.pageGridLayout
-            val rows = 2
-            val totalSlots = columnCount * rows
+            val totalSlots = columnCount * rowCount
             grid.removeAllViews()
             grid.columnCount = columnCount
-            grid.rowCount = rows
+            grid.rowCount = rowCount
 
             val inflater = LayoutInflater.from(grid.context)
             val pm = grid.context.packageManager
@@ -78,7 +79,7 @@ class AppPageAdapter(
 
                 val itemBinding = ItemAppBinding.inflate(inflater, grid, false)
                 itemBinding.tvName.text = app.name
-                itemBinding.pinDot.visibility = if (app.isPinned) View.VISIBLE else View.GONE
+                itemBinding.pinDot.visibility = View.GONE
 
                 val bitmap = AppIconCache.get(app.componentKey)
                     ?: AppIconCache.loadOrGet(pm, app.packageName, app.activityName, app.componentKey)

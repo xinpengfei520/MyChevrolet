@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">MyChevrolet</string>
     <string name="cockpit_model_badge">MONZA 2024</string>
-    <string name="clock_date_format">MM月dd日 EEEE</string>
+    <string name="clock_date_format">yyyy年MM月dd日 EEEE</string>
 
     <!-- 首页座舱面板 -->
     <string name="main_current_gear">当前挡位</string>
@@ -19,10 +19,31 @@
     <string name="pinned_title">常用快捷入口</string>
     <string name="speed_unit">km/h</string>
 
+    <!-- CarPlay 音乐控制与高频大磁贴 -->
+    <string name="media_idle_title">音乐播放</string>
+    <string name="media_idle_subtitle">点击打开音乐 · 支持酷我 / 蓝牙</string>
+    <string name="media_playing_now">正在播放音频</string>
+    <string name="media_playing_subtitle">点击打开播放器</string>
+    <string name="media_prev_desc">上一首</string>
+    <string name="media_play_pause_desc">播放或暂停</string>
+    <string name="media_next_desc">下一首</string>
+    <string name="media_listener_service_label">MyChevrolet 媒体歌名同步</string>
+    <string name="shortcut_nav_default">导航出行</string>
+    <string name="shortcut_link_default">手机互联</string>
+    <string name="dialog_pick_nav_shortcut">自定义左侧导航大磁贴应用</string>
+    <string name="dialog_pick_link_shortcut">自定义右侧互联大磁贴应用</string>
+    <string name="dialog_reset_default">恢复默认</string>
+    <string name="toast_shortcut_updated">已将大磁贴替换为 %1$s</string>
+    <string name="toast_music_app_not_found">未检测到可用的音乐播放器</string>
+    <string name="diag_grant_media_access">授权读取实时歌名与封面</string>
+    <string name="toast_media_access_granted">已获得实时歌名与封面读取权限</string>
+    <string name="toast_media_access_adb_tip">可使用 ADB 一键授权：scripts/monza_adb_tune.sh grant</string>
+
     <!-- 车控遥测与内存 -->
     <string name="car_status_initializing">车控初始化中...</string>
     <string name="car_status_connecting">车控连接中...</string>
     <string name="car_status_connected">VHAL 已连接 (%1$d 项)</string>
+    <string name="car_status_rvc_only">R 挡已联动 · 点挡位可演示</string>
     <string name="car_status_permission_denied">车控权限受限 · 点此诊断</string>
     <string name="car_status_unavailable">待实机探测 · 点挡位可演示</string>
     <string name="car_status_error">未连车控 · 点此探测</string>
@@ -70,6 +91,11 @@
     <string name="diag_cols_4">4 列 × 2 行（推荐）</string>
     <string name="diag_cols_5">5 列 × 2 行</string>
     <string name="diag_gear_overlay_switch">换挡时弹出居中大字浮层</string>
+    <string name="diag_floating_back_switch">显示全局侧边悬浮返回圆点</string>
+    <string name="floating_back_service_label">MyChevrolet 悬浮返回</string>
+    <string name="accessibility_back_desc">在屏幕侧边显示可拖动悬浮圆点，单击触发系统级全局返回，解决无返回键车机退出子页面困难。</string>
+    <string name="floating_back_content_desc">全局返回</string>
+    <string name="toast_floating_back_enable_tip">请在系统无障碍设置中开启「MyChevrolet 悬浮返回」，或执行 scripts/monza_adb_tune.sh grant 一键启用</string>
     <string name="diag_restore_hidden">恢复已隐藏应用 (%1$d)</string>
     <string name="diag_set_default_home">打开系统默认桌面设置 (HOME)</string>
     <string name="diag_grant_brightness">授权系统全局亮度调节</string>

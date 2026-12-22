@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">MyChevrolet</string>
     <string name="cockpit_model_badge">MONZA 2024</string>
-    <string name="clock_date_format">M月d日(E)</string>
+    <string name="clock_date_format">yyyy年M月d日(E)</string>
 
     <!-- メインコックピット -->
     <string name="main_current_gear">現在のギア</string>
@@ -19,10 +19,31 @@
     <string name="pinned_title">クイック起動</string>
     <string name="speed_unit">km/h</string>
 
+    <!-- CarPlay メディア操作・大型ショートカット -->
+    <string name="media_idle_title">再生中</string>
+    <string name="media_idle_subtitle">タップで音楽を開く · Bluetooth 対応</string>
+    <string name="media_playing_now">音楽を再生中</string>
+    <string name="media_playing_subtitle">タップでプレーヤーを開く</string>
+    <string name="media_prev_desc">前の曲</string>
+    <string name="media_play_pause_desc">再生 / 一時停止</string>
+    <string name="media_next_desc">次の曲</string>
+    <string name="media_listener_service_label">MyChevrolet 曲情報同期</string>
+    <string name="shortcut_nav_default">ナビ</string>
+    <string name="shortcut_link_default">CarPlay / 連携</string>
+    <string name="dialog_pick_nav_shortcut">ナビ大型タイルのアプリを選択</string>
+    <string name="dialog_pick_link_shortcut">スマホ連携タイルのアプリを選択</string>
+    <string name="dialog_reset_default">初期設定に戻す</string>
+    <string name="toast_shortcut_updated">ショートカットを %1$s に変更しました</string>
+    <string name="toast_music_app_not_found">音楽アプリが見つかりません</string>
+    <string name="diag_grant_media_access">曲名・ジャケット取得を許可</string>
+    <string name="toast_media_access_granted">曲名・ジャケットの取得権限は許可済みです</string>
+    <string name="toast_media_access_adb_tip">ADB で許可: scripts/monza_adb_tune.sh grant</string>
+
     <!-- 車両テレメトリ・メモリ -->
     <string name="car_status_initializing">車両 API 初期化中...</string>
     <string name="car_status_connecting">車両 API 接続中...</string>
     <string name="car_status_connected">VHAL 接続済み (%1$d 件)</string>
+    <string name="car_status_rvc_only">R ギア連動 · タップでデモ</string>
     <string name="car_status_permission_denied">車両権限が制限中 · タップで診断</string>
     <string name="car_status_unavailable">ギアタップでデモ · タップで診断</string>
     <string name="car_status_error">車両 API 未接続 · タップで診断</string>
@@ -70,6 +91,11 @@
     <string name="diag_cols_4">4 列 × 2 行（推奨）</string>
     <string name="diag_cols_5">5 列 × 2 行</string>
     <string name="diag_gear_overlay_switch">シフト変更時に中央 HUD を表示</string>
+    <string name="diag_floating_back_switch">画面端のフローティング戻るボタンを表示</string>
+    <string name="floating_back_service_label">MyChevrolet フローティング戻る</string>
+    <string name="accessibility_back_desc">画面端にドラッグ可能な戻るボタンを表示し、すべてのアプリでシステム戻る操作を実行します。</string>
+    <string name="floating_back_content_desc">戻る</string>
+    <string name="toast_floating_back_enable_tip">ユーザー補助で「MyChevrolet フローティング戻る」を有効にするか、scripts/monza_adb_tune.sh grant を実行してください</string>
     <string name="diag_restore_hidden">非表示アプリをすべて復元 (%1$d)</string>
     <string name="diag_set_default_home">デフォルトホーム設定 (HOME)</string>
     <string name="diag_grant_brightness">システム輝度変更の権限を許可</string>

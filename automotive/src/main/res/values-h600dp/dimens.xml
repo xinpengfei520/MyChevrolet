@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 2024 款雪佛兰科鲁泽实车专属大屏尺寸（1920x720 @ 160dpi，可用区 1756x660dp） -->
+    <integer name="app_grid_rows">2</integer>
+
+    <dimen name="cockpit_outer_padding">18dp</dimen>
+    <dimen name="cockpit_column_gap">20dp</dimen>
+    <dimen name="cockpit_card_gap">16dp</dimen>
+    <dimen name="cockpit_card_pad_h">22dp</dimen>
+    <dimen name="cockpit_card_pad_v">18dp</dimen>
+
+    <!-- 左侧座舱大字号：行车一臂距离清晰易读 -->
+    <dimen name="clock_date_text">25sp</dimen>
+    <dimen name="clock_time_text">48sp</dimen>
+    <dimen name="media_cover_size">78dp</dimen>
+    <dimen name="media_title_text">26sp</dimen>
+    <dimen name="media_subtitle_text">18sp</dimen>
+    <dimen name="media_btn_height">66dp</dimen>
+    <dimen name="media_btn_icon_size">34dp</dimen>
+    <dimen name="media_play_icon_size">40dp</dimen>
+    <dimen name="hero_tile_icon_size">64dp</dimen>
+    <dimen name="hero_tile_title_text">22sp</dimen>
+    <dimen name="brightness_text">20sp</dimen>
+    <dimen name="brightness_percent_text">22sp</dimen>
+    <dimen name="brightness_track_height">16dp</dimen>
+    <dimen name="brightness_thumb_size">42dp</dimen>
+    <dimen name="brightness_step_btn_size">52dp</dimen>
+    <dimen name="pinned_icon_size">76dp</dimen>
+    <dimen name="pinned_label_text">16sp</dimen>
+
+    <!-- 全局悬浮返回圆点 -->
+    <dimen name="floating_back_size">78dp</dimen>
+    <dimen name="floating_back_icon_size">40dp</dimen>
+
+    <!-- 右侧 4x2 大图标网格（每页 8 个应用，视觉更舒展易点按） -->
+    <dimen name="apps_title_text">24sp</dimen>
+    <dimen name="apps_page_info_text">18sp</dimen>
+    <dimen name="pill_button_text">17sp</dimen>
+    <dimen name="pill_pad_h">20dp</dimen>
+    <dimen name="pill_pad_v">10dp</dimen>
+    <dimen name="pager_tip_text">15sp</dimen>
+    <dimen name="page_dot_size">12dp</dimen>
+    <dimen name="app_icon_box_size">136dp</dimen>
+    <dimen name="app_icon_slot_padding">8dp</dimen>
+    <dimen name="app_icon_slot_radius">32dp</dimen>
+    <dimen name="app_icon_radius">24dp</dimen>
+    <dimen name="app_icon_label_text">23sp</dimen>
+    <dimen name="app_icon_label_margin">12dp</dimen>
+
+    <!-- 换挡居中 HUD 浮层 -->
+    <dimen name="gear_hud_width">320dp</dimen>
+    <dimen name="gear_hud_height">280dp</dimen>
+    <dimen name="gear_hud_hint_text">20sp</dimen>
+    <dimen name="gear_hud_code_text">128sp</dimen>
+    <dimen name="gear_hud_sub_text">28sp</dimen>
+
+    <!-- 诊断设置页 -->
+    <dimen name="diag_title_text">22sp</dimen>
+    <dimen name="diag_section_text">18sp</dimen>
+    <dimen name="diag_body_text">16sp</dimen>
+    <dimen name="diag_report_text">15sp</dimen>
+</resources>

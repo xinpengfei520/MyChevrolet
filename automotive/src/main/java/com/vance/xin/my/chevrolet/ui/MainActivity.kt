@@ -7,14 +7,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.provider.Settings
-import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
-import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
@@ -23,66 +21,51 @@ import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.vance.xin.my.chevrolet.R
 import com.vance.xin.my.chevrolet.base.BaseBindingActivity
-import com.vance.xin.my.chevrolet.car.CarConnectionStatus
-import com.vance.xin.my.chevrolet.car.CarVehicleController
-import com.vance.xin.my.chevrolet.car.GearPosition
-import com.vance.xin.my.chevrolet.car.VehicleState
 import com.vance.xin.my.chevrolet.data.LauncherPrefs
 import com.vance.xin.my.chevrolet.databinding.ActivityMainBinding
-import com.vance.xin.my.chevrolet.databinding.ItemPinnedAppBinding
-import com.vance.xin.my.chevrolet.diagnostics.MonzaDiagnosticsCollector
 import com.vance.xin.my.chevrolet.entity.AppInfoEntity
-import com.vance.xin.my.chevrolet.ext.gone
 import com.vance.xin.my.chevrolet.ext.onThrottledClick
-import com.vance.xin.my.chevrolet.ext.visible
+import com.vance.xin.my.chevrolet.media.MediaCockpitController
+import com.vance.xin.my.chevrolet.media.MediaCockpitState
 import com.vance.xin.my.chevrolet.utils.AppIconCache
 import com.vance.xin.my.chevrolet.utils.BrightnessHelper
 import com.vance.xin.my.chevrolet.utils.LogUtils
 import com.vance.xin.my.chevrolet.vm.AppListViewModel
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
+import com.vance.xin.my.chevrolet.vm.CockpitShortcutResolver
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import java.util.Locale
 
 /**
  * 2024 款雪佛兰科鲁泽双联屏 CarPlay 风格自定义车机桌面
  *
  * 核心特性：
- * - 左侧座舱信息卡（时间、挡位、车速、3GB 内存监控、10~255 亮度调节、4 格快捷置顶）
- * - 右侧横向分页应用网格（支持左右滑页 + 按钮翻页 + 长按置顶/隐藏）
- * - 自动适配系统 WindowInsets 并支持手动微调原厂左侧常驻 Dock 避让留白
- * - 车控 API 全量空安全与权限异常隔离，内置实机探针入口
+ * - 左侧座舱控制栏：单行日期与大字时钟、音乐播放控制卡（实时歌名/封面 + 上一首/播放暂停/下一首）、
+ *   高德地图与手机互联（CarPlay）超大盲操磁贴（长按可自定义）、大号易拖拽 10~255 屏幕亮度条
+ * - 右侧横向分页应用网格（4×2 大图标 + 底部圆点指示器 + 长按详情/隐藏）
+ * - 自动适配系统 WindowInsets 精准避让原厂左侧常驻 164px Dock 栏
  */
 class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
 
     private val viewModel by viewModels<AppListViewModel>()
     private val prefs by lazy { LauncherPrefs(this) }
-    private lateinit var carController: CarVehicleController
+    private lateinit var mediaController: MediaCockpitController
     private lateinit var pageAdapter: AppPageAdapter
     private lateinit var pageLayoutManager: LinearLayoutManager
     private val pagerSnapHelper = PagerSnapHelper()
 
-    private var gearHideJob: Job? = null
-    private var memoryMonitorJob: Job? = null
     private var currentPageIndex = 0
     private var totalPageCount = 1
+
+    private var allInstalledApps: List<AppInfoEntity> = emptyList()
+    private var currentNavApp: AppInfoEntity? = null
+    private var currentLinkApp: AppInfoEntity? = null
+    private var currentDefaultMusicApp: AppInfoEntity? = null
+    private var latestMediaState: MediaCockpitState = MediaCockpitState()
 
     // 记录实测系统栏 Insets（像素），传递给诊断页面以便精确标定原厂左侧 Dock 宽度
     private var lastInsetLeftPx = 0
     private var lastInsetTopPx = 0
     private var lastInsetRightPx = 0
     private var lastInsetBottomPx = 0
-
-    private val demoGearCycle = listOf(
-        GearPosition.PARK,
-        GearPosition.REVERSE,
-        GearPosition.NEUTRAL,
-        GearPosition.DRIVE
-    )
-    private var demoGearCursor = 0
 
     private val packageChangeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -99,37 +82,36 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
     }
 
     override fun initObserver() {
-        carController = CarVehicleController(applicationContext)
+        mediaController = MediaCockpitController(applicationContext)
 
         lifecycleScope.launch {
             viewModel.uiState.collect { state ->
-                pageAdapter.submitPages(state.pages, state.columns)
+                allInstalledApps = state.allApps
+                currentNavApp = state.navShortcut
+                currentLinkApp = state.linkShortcut
+                currentDefaultMusicApp = state.defaultMusicApp
+
+                pageAdapter.submitPages(state.pages, state.columns, state.rows)
                 totalPageCount = state.pages.size.coerceAtLeast(1)
                 currentPageIndex = currentPageIndex.coerceIn(0, totalPageCount - 1)
                 updatePageIndicators()
-                renderPinnedApps(state.pinnedApps)
+                renderShortcutTiles()
+                renderMediaState(latestMediaState)
                 mBinding.tvAppsTitle.text = getString(R.string.apps_title_count, state.visibleApps.size)
             }
         }
 
         lifecycleScope.launch {
-            carController.vehicleState.collect { vehicleState ->
-                renderVehicleState(vehicleState)
-            }
-        }
-
-        lifecycleScope.launch {
-            carController.gearShiftEvents.collect { gear ->
-                if (prefs.showGearOverlay) {
-                    showGearOverlay(gear, carController.vehicleState.value.isDemoMode)
-                }
+            mediaController.mediaState.collect { mediaState ->
+                latestMediaState = mediaState
+                renderMediaState(mediaState)
             }
         }
     }
 
     override fun initData() {
         registerPackageReceiver()
-        carController.connect()
+        mediaController.start()
         viewModel.getLocalAppList()
     }
 
@@ -138,21 +120,14 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
         // 从诊断/设置页返回时立即应用最新的左侧 Dock 留白、列数与隐藏应用设置
         applyDockSafePadding()
         syncBrightnessSlider()
+        mediaController.start()
         viewModel.refreshLayoutFromPrefs()
-        startMemoryMonitor()
-    }
-
-    override fun onPause() {
-        super.onPause()
-        memoryMonitorJob?.cancel()
     }
 
     override fun onDestroy() {
-        gearHideJob?.cancel()
-        memoryMonitorJob?.cancel()
         runCatching { unregisterReceiver(packageChangeReceiver) }
-        if (::carController.isInitialized) {
-            carController.release()
+        if (::mediaController.isInitialized) {
+            mediaController.release()
         }
         super.onDestroy()
     }
@@ -242,6 +217,28 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                 }
             }
         })
+
+        mBinding.btnBrightnessDown.setOnClickListener {
+            stepBrightness(-BRIGHTNESS_STEP)
+        }
+        mBinding.btnBrightnessUp.setOnClickListener {
+            stepBrightness(BRIGHTNESS_STEP)
+        }
+    }
+
+    private fun stepBrightness(delta: Int) {
+        val maxProgress = BrightnessHelper.MAX_BRIGHTNESS - BrightnessHelper.MIN_BRIGHTNESS
+        val nextProgress = (mBinding.seekBrightness.progress + delta).coerceIn(0, maxProgress)
+        mBinding.seekBrightness.progress = nextProgress
+        val brightnessValue = BrightnessHelper.MIN_BRIGHTNESS + nextProgress
+        val wroteSystem = BrightnessHelper.applyBrightness(this, window, brightnessValue)
+        if (!wroteSystem) {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_brightness_window_only),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun syncBrightnessSlider() {
@@ -256,6 +253,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
     private fun setupClickActions() {
         mBinding.btnRefresh.onThrottledClick(600L) {
             viewModel.getLocalAppList()
+            mediaController.refreshSessions()
             Toast.makeText(this, getString(R.string.toast_apps_refreshed), Toast.LENGTH_SHORT).show()
         }
 
@@ -263,28 +261,177 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
             openDiagnostics()
         }
 
-        mBinding.telemetryInfoArea.onThrottledClick(500L) {
-            openDiagnostics()
+        // 媒体控制卡交互
+        mBinding.mediaHeaderArea.onThrottledClick(400L) {
+            openActiveMusicApp()
+        }
+        mBinding.btnMediaPrev.onThrottledClick(250L) {
+            mediaController.skipPrevious()
+        }
+        mBinding.btnMediaPlayPause.onThrottledClick(250L) {
+            mediaController.togglePlayPause()
+        }
+        mBinding.btnMediaNext.onThrottledClick(250L) {
+            mediaController.skipNext()
         }
 
-        // 点击挡位卡片：非连接态或调试时可循环演示 P/R/N/D 换挡浮层效果
-        mBinding.gearTile.onThrottledClick(350L) {
-            val nextGear = demoGearCycle[demoGearCursor % demoGearCycle.size]
-            demoGearCursor++
-            carController.simulateGearShift(nextGear)
-        }
-
-        mBinding.btnPrevPage.onThrottledClick(250L) {
-            if (currentPageIndex > 0) {
-                scrollToPage(currentPageIndex - 1)
+        // 双大磁贴交互：单击打开对应高频应用，长按可自定义替换为任意已安装应用
+        mBinding.tileShortcutNav.onThrottledClick(400L) {
+            val target = currentNavApp
+            if (target != null) {
+                launchApp(target)
+            } else {
+                showShortcutPickerDialog(isNavSlot = true)
             }
         }
+        mBinding.tileShortcutNav.setOnLongClickListener {
+            showShortcutPickerDialog(isNavSlot = true)
+            true
+        }
 
-        mBinding.btnNextPage.onThrottledClick(250L) {
-            if (currentPageIndex < totalPageCount - 1) {
-                scrollToPage(currentPageIndex + 1)
+        mBinding.tileShortcutLink.onThrottledClick(400L) {
+            val target = currentLinkApp
+            if (target != null) {
+                launchApp(target)
+            } else {
+                showShortcutPickerDialog(isNavSlot = false)
             }
         }
+        mBinding.tileShortcutLink.setOnLongClickListener {
+            showShortcutPickerDialog(isNavSlot = false)
+            true
+        }
+    }
+
+    private fun renderMediaState(state: MediaCockpitState) {
+        val activeMusicApp = CockpitShortcutResolver.resolveMusicApp(
+            allApps = allInstalledApps,
+            activeSourcePackage = state.sourcePackage
+        ) ?: currentDefaultMusicApp
+
+        val titleText = when {
+            state.title.isNotBlank() -> state.title
+            state.isPlaying -> getString(R.string.media_playing_now)
+            else -> activeMusicApp?.name ?: getString(R.string.media_idle_title)
+        }
+        val subtitleText = when {
+            state.artist.isNotBlank() && state.sourceAppName.isNotBlank() ->
+                "${state.artist} · ${state.sourceAppName}"
+            state.artist.isNotBlank() -> state.artist
+            state.sourceAppName.isNotBlank() -> state.sourceAppName
+            state.isPlaying -> getString(R.string.media_playing_subtitle)
+            else -> getString(R.string.media_idle_subtitle)
+        }
+
+        mBinding.tvMediaTitle.text = titleText
+        mBinding.tvMediaSubtitle.text = subtitleText
+        mBinding.ivMediaPlayPause.setImageResource(
+            if (state.isPlaying) R.drawable.ic_media_pause else R.drawable.ic_media_play
+        )
+
+        if (state.albumArt != null) {
+            mBinding.ivMediaCover.setImageBitmap(state.albumArt)
+        } else if (activeMusicApp != null) {
+            val iconBitmap = AppIconCache.get(activeMusicApp.componentKey)
+                ?: AppIconCache.loadOrGet(
+                    packageManager,
+                    activeMusicApp.packageName,
+                    activeMusicApp.activityName,
+                    activeMusicApp.componentKey
+                )
+            if (iconBitmap != null) {
+                mBinding.ivMediaCover.setImageBitmap(iconBitmap)
+            } else {
+                mBinding.ivMediaCover.setImageResource(R.drawable.ic_music_note)
+            }
+        } else {
+            mBinding.ivMediaCover.setImageResource(R.drawable.ic_music_note)
+        }
+    }
+
+    private fun renderShortcutTiles() {
+        bindHeroTile(
+            app = currentNavApp,
+            iconView = mBinding.ivShortcutNavIcon,
+            nameView = mBinding.tvShortcutNavName,
+            fallbackName = getString(R.string.shortcut_nav_default)
+        )
+        bindHeroTile(
+            app = currentLinkApp,
+            iconView = mBinding.ivShortcutLinkIcon,
+            nameView = mBinding.tvShortcutLinkName,
+            fallbackName = getString(R.string.shortcut_link_default)
+        )
+    }
+
+    private fun bindHeroTile(
+        app: AppInfoEntity?,
+        iconView: com.pichs.xwidget.roundview.XRoundImageView,
+        nameView: android.widget.TextView,
+        fallbackName: String
+    ) {
+        if (app == null) {
+            nameView.text = fallbackName
+            iconView.setImageResource(R.mipmap.ic_launcher)
+            return
+        }
+        nameView.text = app.name
+        val bitmap = AppIconCache.get(app.componentKey)
+            ?: AppIconCache.loadOrGet(packageManager, app.packageName, app.activityName, app.componentKey)
+        if (bitmap != null) {
+            iconView.setImageBitmap(bitmap)
+        } else {
+            iconView.setImageResource(R.mipmap.ic_launcher)
+        }
+    }
+
+    private fun openActiveMusicApp() {
+        val activeSource = latestMediaState.sourcePackage
+        val resolved = CockpitShortcutResolver.resolveMusicApp(allInstalledApps, activeSource)
+            ?: currentDefaultMusicApp
+        if (resolved != null) {
+            launchApp(resolved)
+            return
+        }
+        if (activeSource.isNotBlank()) {
+            val fallback = packageManager.getLaunchIntentForPackage(activeSource)
+            if (fallback != null) {
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { startActivity(fallback) }
+                return
+            }
+        }
+        Toast.makeText(this, getString(R.string.toast_music_app_not_found), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showShortcutPickerDialog(isNavSlot: Boolean) {
+        if (allInstalledApps.isEmpty()) return
+        val labels = allInstalledApps.map { it.name }.toTypedArray()
+        val titleRes = if (isNavSlot) R.string.dialog_pick_nav_shortcut else R.string.dialog_pick_link_shortcut
+        AlertDialog.Builder(this)
+            .setTitle(titleRes)
+            .setItems(labels) { _, which ->
+                val picked = allInstalledApps.getOrNull(which) ?: return@setItems
+                if (isNavSlot) {
+                    viewModel.setNavShortcutPackage(picked.packageName)
+                } else {
+                    viewModel.setLinkShortcutPackage(picked.packageName)
+                }
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_shortcut_updated, picked.name),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+            .setNeutralButton(R.string.dialog_reset_default) { _, _ ->
+                if (isNavSlot) {
+                    viewModel.setNavShortcutPackage("")
+                } else {
+                    viewModel.setLinkShortcutPackage("")
+                }
+            }
+            .setNegativeButton(R.string.dialog_cancel, null)
+            .show()
     }
 
     private fun openDiagnostics() {
@@ -306,13 +453,11 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
 
     private fun updatePageIndicators() {
         mBinding.tvPageInfo.text = "${currentPageIndex + 1} / $totalPageCount"
-        mBinding.btnPrevPage.alpha = if (currentPageIndex > 0) 1.0f else 0.4f
-        mBinding.btnNextPage.alpha = if (currentPageIndex < totalPageCount - 1) 1.0f else 0.4f
 
         val container = mBinding.pageIndicatorContainer
         container.removeAllViews()
-        val dotSize = dpToPx(8)
-        val dotMargin = dpToPx(4)
+        val dotSize = resources.getDimensionPixelSize(R.dimen.page_dot_size)
+        val dotMargin = dpToPx(6)
         for (i in 0 until totalPageCount) {
             val dot = View(this).apply {
                 val active = i == currentPageIndex
@@ -320,7 +465,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                     if (active) R.drawable.bg_page_dot_active else R.drawable.bg_page_dot_inactive
                 )
                 layoutParams = LinearLayout.LayoutParams(
-                    if (active) dotSize * 2 else dotSize,
+                    if (active) (dotSize * 2.5f).toInt() else dotSize,
                     dotSize
                 ).apply {
                     marginStart = dotMargin
@@ -329,120 +474,6 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                 setOnClickListener { scrollToPage(i) }
             }
             container.addView(dot)
-        }
-    }
-
-    private fun renderPinnedApps(pinnedApps: List<AppInfoEntity>) {
-        val container = mBinding.pinnedContainer
-        container.removeAllViews()
-        val inflater = LayoutInflater.from(this)
-
-        if (pinnedApps.isEmpty()) {
-            return
-        }
-
-        pinnedApps.forEach { app ->
-            val itemBinding = ItemPinnedAppBinding.inflate(inflater, container, false)
-            itemBinding.tvPinnedName.text = app.name
-            val bitmap = AppIconCache.get(app.componentKey)
-                ?: AppIconCache.loadOrGet(packageManager, app.packageName, app.activityName, app.componentKey)
-            if (bitmap != null) {
-                itemBinding.ivPinnedIcon.setImageBitmap(bitmap)
-            } else {
-                itemBinding.ivPinnedIcon.setImageResource(R.mipmap.ic_launcher)
-            }
-            itemBinding.root.onThrottledClick(400L) {
-                launchApp(app)
-            }
-            itemBinding.root.setOnLongClickListener {
-                showAppActionDialog(app)
-                true
-            }
-            container.addView(itemBinding.root)
-        }
-    }
-
-    private fun renderVehicleState(state: VehicleState) {
-        val gearColor = ContextCompat.getColor(this, resolveGearColorRes(state.gear))
-        val gearLabel = resolveGearLabel(state.gear)
-        mBinding.tvGearCode.text = state.gear.shortLabel
-        mBinding.tvGearCode.setTextColor(gearColor)
-        mBinding.tvGearLabel.text = if (state.isDemoMode) {
-            getString(R.string.gear_demo_suffix, gearLabel)
-        } else {
-            gearLabel
-        }
-
-        mBinding.tvSpeedValue.text = state.speedKmh?.let {
-            String.format(Locale.US, "%.0f", it)
-        } ?: "--"
-
-        mBinding.tvCarStatus.text = when (state.connectionStatus) {
-            CarConnectionStatus.CONNECTED -> getString(R.string.car_status_connected, state.subscribedProperties.size)
-            CarConnectionStatus.PERMISSION_DENIED -> getString(R.string.car_status_permission_denied)
-            CarConnectionStatus.UNAVAILABLE -> getString(R.string.car_status_unavailable)
-            CarConnectionStatus.ERROR -> getString(R.string.car_status_error)
-            CarConnectionStatus.CONNECTING -> getString(R.string.car_status_connecting)
-        }
-    }
-
-    private fun showGearOverlay(gear: GearPosition, isDemo: Boolean) {
-        val gearColor = ContextCompat.getColor(this, resolveGearColorRes(gear))
-        mBinding.tvGearOverlayHint.text = getString(
-            if (isDemo) R.string.gear_demo_hint else R.string.main_current_gear
-        )
-        mBinding.currentGearTextView.text = gear.shortLabel
-        mBinding.currentGearTextView.setTextColor(gearColor)
-        mBinding.tvGearOverlaySub.text = resolveGearLabel(gear)
-
-        mBinding.gearOverlayContainer.visible()
-        mBinding.gearOverlayContainer.alpha = 1f
-
-        // 连续快速换挡时先取消上一次延时隐藏任务，防止提前隐藏新挡位提示
-        gearHideJob?.cancel()
-        gearHideJob = lifecycleScope.launch {
-            delay(1400L)
-            mBinding.gearOverlayContainer.gone()
-        }
-    }
-
-    private fun resolveGearLabel(gear: GearPosition): String {
-        return when (gear) {
-            GearPosition.PARK -> getString(R.string.gear_park)
-            GearPosition.REVERSE -> getString(R.string.gear_reverse)
-            GearPosition.NEUTRAL -> getString(R.string.gear_neutral)
-            GearPosition.DRIVE -> getString(R.string.gear_drive)
-            GearPosition.UNKNOWN -> getString(R.string.gear_unknown)
-            else -> getString(R.string.gear_numbered, gear.shortLabel)
-        }
-    }
-
-    private fun resolveGearColorRes(gear: GearPosition): Int {
-        return when (gear) {
-            GearPosition.PARK -> R.color.gear_park
-            GearPosition.REVERSE -> R.color.gear_reverse
-            GearPosition.NEUTRAL -> R.color.gear_neutral
-            GearPosition.DRIVE -> R.color.gear_drive
-            GearPosition.UNKNOWN -> R.color.gear_unknown
-            else -> R.color.chevy_gold
-        }
-    }
-
-    private fun startMemoryMonitor() {
-        memoryMonitorJob?.cancel()
-        memoryMonitorJob = lifecycleScope.launch {
-            while (isActive) {
-                val mem = withContext(Dispatchers.IO) {
-                    MonzaDiagnosticsCollector.captureMemorySnapshot(applicationContext)
-                }
-                mBinding.tvMemoryBadge.text = getString(
-                    R.string.memory_badge_format,
-                    mem.availMb.toInt(),
-                    mem.totalMb.toInt(),
-                    mem.appPssMb.toInt()
-                )
-                delay(10_000L)
-            }
         }
     }
 
@@ -456,7 +487,6 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
             startActivity(intent)
         }.onFailure { err ->
             LogUtils.e(TAG, "Failed to launch ${app.componentKey}: ${err.message}")
-            // 回退尝试包名默认 launchIntent
             val fallback = packageManager.getLaunchIntentForPackage(app.packageName)
             if (fallback != null) {
                 fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -468,9 +498,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
     }
 
     private fun showAppActionDialog(app: AppInfoEntity) {
-        val pinAction = getString(if (app.isPinned) R.string.dialog_unpin_app else R.string.dialog_pin_app)
         val items = arrayOf(
-            pinAction,
             getString(R.string.dialog_app_info),
             getString(R.string.dialog_hide_app)
         )
@@ -479,15 +507,6 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
             .setItems(items) { _, which ->
                 when (which) {
                     0 -> {
-                        val pinned = viewModel.togglePin(app.packageName)
-                        Toast.makeText(
-                            this,
-                            getString(if (pinned) R.string.toast_pinned else R.string.toast_unpinned, app.name),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-
-                    1 -> {
                         runCatching {
                             val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                                 data = Uri.parse("package:${app.packageName}")
@@ -499,7 +518,7 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
                         }
                     }
 
-                    2 -> {
+                    1 -> {
                         viewModel.hideApp(app.packageName)
                         Toast.makeText(
                             this,
@@ -526,5 +545,9 @@ class MainActivity : BaseBindingActivity<ActivityMainBinding>() {
 
     private fun dpToPx(dp: Int): Int {
         return (dp * resources.displayMetrics.density).toInt()
+    }
+
+    companion object {
+        private const val BRIGHTNESS_STEP = 25
     }
 }

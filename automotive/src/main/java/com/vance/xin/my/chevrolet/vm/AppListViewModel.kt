@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vance.xin.my.chevrolet.App
+import com.vance.xin.my.chevrolet.R
 import com.vance.xin.my.chevrolet.data.LauncherPrefs
 import com.vance.xin.my.chevrolet.entity.AppInfoEntity
 import com.vance.xin.my.chevrolet.utils.AppIconCache
@@ -25,10 +26,15 @@ private const val TAG = "AppListViewModel"
 
 data class AppListUiState(
     val isLoading: Boolean = true,
+    val allApps: List<AppInfoEntity> = emptyList(),
     val visibleApps: List<AppInfoEntity> = emptyList(),
     val pinnedApps: List<AppInfoEntity> = emptyList(),
+    val navShortcut: AppInfoEntity? = null,
+    val linkShortcut: AppInfoEntity? = null,
+    val defaultMusicApp: AppInfoEntity? = null,
     val pages: List<List<AppInfoEntity>> = listOf(emptyList()),
     val columns: Int = LauncherPrefs.DEFAULT_GRID_COLUMNS,
+    val rows: Int = 2,
     val totalInstalledCount: Int = 0,
     val hiddenCount: Int = 0
 )
@@ -99,11 +105,22 @@ class AppListViewModel : ViewModel() {
         refreshLayoutFromPrefs()
     }
 
+    fun setNavShortcutPackage(packageName: String) {
+        prefs.navShortcutPackage = packageName
+        refreshLayoutFromPrefs()
+    }
+
+    fun setLinkShortcutPackage(packageName: String) {
+        prefs.linkShortcutPackage = packageName
+        refreshLayoutFromPrefs()
+    }
+
     private fun emitComputedState() {
         val hiddenSet = prefs.getHiddenPackages()
         val pinnedPkgs = prefs.getPinnedPackages()
         val pinnedSet = pinnedPkgs.toSet()
         val columns = prefs.gridColumns
+        val rows = App.application.resources.getInteger(R.integer.app_grid_rows).coerceIn(2, 3)
 
         val visible = AppPaginationHelper.filterVisibleApps(cachedAllApps, hiddenSet)
             .map { it.copy(isPinned = pinnedSet.contains(it.packageName)) }
@@ -113,14 +130,22 @@ class AppListViewModel : ViewModel() {
             userPinnedPackages = pinnedPkgs,
             maxCount = LauncherPrefs.MAX_PINNED
         )
-        val pages = AppPaginationHelper.paginate(visible, columns = columns, rows = 2)
+        val navShortcut = CockpitShortcutResolver.resolveNavShortcut(cachedAllApps, prefs.navShortcutPackage)
+        val linkShortcut = CockpitShortcutResolver.resolveLinkShortcut(cachedAllApps, prefs.linkShortcutPackage)
+        val defaultMusic = CockpitShortcutResolver.resolveMusicApp(cachedAllApps)
+        val pages = AppPaginationHelper.paginate(visible, columns = columns, rows = rows)
 
         _uiState.value = AppListUiState(
             isLoading = false,
+            allApps = cachedAllApps,
             visibleApps = visible,
             pinnedApps = pinned,
+            navShortcut = navShortcut,
+            linkShortcut = linkShortcut,
+            defaultMusicApp = defaultMusic,
             pages = pages,
             columns = columns,
+            rows = rows,
             totalInstalledCount = cachedAllApps.size,
             hiddenCount = hiddenSet.size
         )

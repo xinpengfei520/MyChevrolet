@@ -17,6 +17,8 @@ import com.vance.xin.my.chevrolet.data.LauncherPrefs
 import com.vance.xin.my.chevrolet.databinding.ActivityDiagnosticsBinding
 import com.vance.xin.my.chevrolet.diagnostics.MonzaDiagnosticsCollector
 import com.vance.xin.my.chevrolet.ext.onThrottledClick
+import com.vance.xin.my.chevrolet.media.MediaCockpitController
+import com.vance.xin.my.chevrolet.service.FloatingBackAccessibilityService
 import com.vance.xin.my.chevrolet.utils.AppIconCache
 import com.vance.xin.my.chevrolet.utils.BrightnessHelper
 import com.vance.xin.my.chevrolet.utils.LocaleHelper
@@ -155,9 +157,31 @@ class DiagnosticsActivity : BaseBindingActivity<ActivityDiagnosticsBinding>() {
             updateColumnButtons(5)
         }
 
-        mBinding.switchGearOverlay.isChecked = prefs.showGearOverlay
-        mBinding.switchGearOverlay.setOnCheckedChangeListener { _, isChecked ->
-            prefs.showGearOverlay = isChecked
+        mBinding.switchFloatingBack.isChecked = prefs.floatingBackEnabled
+        mBinding.switchFloatingBack.setOnCheckedChangeListener { _, isChecked ->
+            prefs.floatingBackEnabled = isChecked
+            val applied = FloatingBackAccessibilityService.setOverlayEnabledIfRunning(isChecked)
+            if (isChecked && !applied) {
+                Toast.makeText(this, getString(R.string.toast_floating_back_enable_tip), Toast.LENGTH_LONG).show()
+                runCatching {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }
+        }
+
+        mBinding.btnGrantMediaAccess.onThrottledClick(400L) {
+            if (MediaCockpitController.isNotificationListenerEnabled(this)) {
+                Toast.makeText(this, getString(R.string.toast_media_access_granted), Toast.LENGTH_SHORT).show()
+            } else {
+                runCatching {
+                    startActivity(
+                        Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }.onFailure {
+                    Toast.makeText(this, getString(R.string.toast_media_access_adb_tip), Toast.LENGTH_LONG).show()
+                }
+            }
         }
 
         updateHiddenCountButton()
