@@ -5,7 +5,10 @@ import android.car.VehiclePropertyIds
 import android.car.hardware.CarPropertyConfig
 import android.car.hardware.CarPropertyValue
 import android.car.hardware.property.CarPropertyManager
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import com.vance.xin.my.chevrolet.utils.LogUtils
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,6 +31,8 @@ class CarVehicleController(private val appContext: Context) {
     private var car: Car? = null
     private var carPropertyManager: CarPropertyManager? = null
     private var isCallbackRegistered = false
+    private var isBroadcastRegistered = false
+    private var gearBeforeReverse: GearPosition = GearPosition.PARK
 
     private val _vehicleState = MutableStateFlow(VehicleState())
     val vehicleState: StateFlow<VehicleState> = _vehicleState.asStateFlow()
@@ -35,14 +40,66 @@ class CarVehicleController(private val appContext: Context) {
     private val _gearShiftEvents = MutableSharedFlow<GearPosition>(extraBufferCapacity = 8)
     val gearShiftEvents: SharedFlow<GearPosition> = _gearShiftEvents.asSharedFlow()
 
+    /**
+     * 监听 2024 科鲁泽 JSBD 原厂倒车服务 (com.jsbd.rvcservice) 发出的开放系统广播：
+     * Action = "vehicle.system.broadcast"
+     * Extras: notification="backcar_view", status="valid"(挂入 R 挡) / "invalid"(退出 R 挡)
+     */
+    private val vehicleBroadcastReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != ACTION_MONZA_VEHICLE_BROADCAST) return
+            val notification = intent.getStringExtra(EXTRA_NOTIFICATION)
+            val status = intent.getStringExtra(EXTRA_STATUS)
+            LogUtils.d(TAG, "vehicle.system.broadcast: notification=$notification, status=$status")
+            if (notification == NOTIFICATION_BACKCAR_VIEW) {
+                val now = System.currentTimeMillis()
+                when (status) {
+                    STATUS_VALID -> {
+                        val current = _vehicleState.value.gear
+                        if (current.isKnown && current != GearPosition.REVERSE) {
+                            gearBeforeReverse = current
+                        }
+                        _vehicleState.update {
+                            it.copy(
+                                gear = GearPosition.REVERSE,
+                                isDemoMode = false,
+                                lastEventTimeMs = now
+                            )
+                        }
+                        _gearShiftEvents.tryEmit(GearPosition.REVERSE)
+                    }
+
+                    STATUS_INVALID -> {
+                        val speed = _vehicleState.value.speedKmh ?: 0f
+                        val restored = if (speed > 1.5f) {
+                            GearPosition.DRIVE
+                        } else {
+                            gearBeforeReverse.takeIf { it.isKnown && it != GearPosition.REVERSE }
+                                ?: GearPosition.PARK
+                        }
+                        _vehicleState.update {
+                            it.copy(
+                                gear = restored,
+                                isDemoMode = false,
+                                lastEventTimeMs = now
+                            )
+                        }
+                        _gearShiftEvents.tryEmit(restored)
+                    }
+                }
+            }
+        }
+    }
+
     private val propertyCallback = object : CarPropertyManager.CarPropertyEventCallback {
         override fun onChangeEvent(value: CarPropertyValue<Any>) {
             val now = System.currentTimeMillis()
             when (value.propertyId) {
-                VehiclePropertyIds.CURRENT_GEAR -> {
+                VehiclePropertyIds.CURRENT_GEAR,
+                VehiclePropertyIds.GEAR_SELECTION -> {
                     val raw = (value.value as? Number)?.toInt() ?: return
                     val gear = GearMapper.fromRaw(raw)
-                    LogUtils.d(TAG, "CURRENT_GEAR changed: raw=$raw -> $gear")
+                    LogUtils.d(TAG, "Standard gear (${String.format("0x%08X", value.propertyId)}) changed: raw=$raw -> $gear")
                     _vehicleState.update {
                         it.copy(
                             gear = gear,
@@ -53,6 +110,17 @@ class CarVehicleController(private val appContext: Context) {
                     if (gear.isKnown) {
                         _gearShiftEvents.tryEmit(gear)
                     }
+                }
+
+                PROP_MONZA_MCU_RVC -> {
+                    val bytes = value.value as? ByteArray ?: return
+                    val inReverse = bytes.firstOrNull()?.toInt() == 1
+                    val nextGear = if (inReverse) GearPosition.REVERSE else gearBeforeReverse
+                    LogUtils.d(TAG, "Monza MCU RVC changed: inReverse=$inReverse")
+                    _vehicleState.update {
+                        it.copy(gear = nextGear, isDemoMode = false, lastEventTimeMs = now)
+                    }
+                    _gearShiftEvents.tryEmit(nextGear)
                 }
 
                 VehiclePropertyIds.PERF_VEHICLE_SPEED -> {
@@ -75,6 +143,7 @@ class CarVehicleController(private val appContext: Context) {
     }
 
     fun connect() {
+        registerMonzaBroadcastReceiver()
         if (car != null) return
         try {
             val createdCar = Car.createCar(appContext)
@@ -105,12 +174,21 @@ class CarVehicleController(private val appContext: Context) {
             val notes = mutableListOf<String>()
             var hasPermissionDenied = false
 
-            // 1. 订阅当前挡位
+            // 1. 订阅当前挡位与换挡杆位置
             subscribeProperty(
                 manager = manager,
                 propId = VehiclePropertyIds.CURRENT_GEAR,
                 rate = CarPropertyManager.SENSOR_RATE_ONCHANGE,
                 name = "CURRENT_GEAR",
+                subscribed = subscribed,
+                notes = notes,
+                onPermissionDenied = { hasPermissionDenied = true }
+            )
+            subscribeProperty(
+                manager = manager,
+                propId = VehiclePropertyIds.GEAR_SELECTION,
+                rate = CarPropertyManager.SENSOR_RATE_ONCHANGE,
+                name = "GEAR_SELECTION",
                 subscribed = subscribed,
                 notes = notes,
                 onPermissionDenied = { hasPermissionDenied = true }
@@ -127,7 +205,20 @@ class CarVehicleController(private val appContext: Context) {
                 onPermissionDenied = { hasPermissionDenied = true }
             )
 
+            // 3. 尝试订阅 2024 科鲁泽 Vendor RVC（仅在具备 CAR_VENDOR_EXTENSION 时生效，无权限自动安全跳过）
+            runCatching {
+                if (manager.registerCallback(propertyCallback, PROP_MONZA_MCU_RVC, CarPropertyManager.SENSOR_RATE_ONCHANGE)) {
+                    subscribed.add("ID_MCU_VEHICLE_RVC")
+                }
+            }
+
             isCallbackRegistered = subscribed.isNotEmpty()
+
+            // 检测当前车机标准 VHAL 是否为 AOSP 默认模拟桩（INFO_MAKE == "Toy Vehicle"）
+            val vehicleMake = runCatching {
+                manager.getProperty<String>(VehiclePropertyIds.INFO_MAKE, 0)?.value
+            }.getOrNull().orEmpty()
+            val isMockVhal = vehicleMake.equals("Toy Vehicle", ignoreCase = true)
 
             // 尝试读取初始挡位与车速
             val initialGear = readInitialGear(manager)
@@ -139,6 +230,7 @@ class CarVehicleController(private val appContext: Context) {
                 else -> CarConnectionStatus.UNAVAILABLE
             }
             val detail = when {
+                isMockVhal -> "Standard VHAL is AOSP mock (INFO_MAKE=Toy Vehicle); listening to RVC broadcast"
                 subscribed.isNotEmpty() -> "Subscribed: ${subscribed.joinToString(", ")}" +
                     if (notes.isNotEmpty()) " | ${notes.joinToString("; ")}" else ""
                 notes.isNotEmpty() -> notes.joinToString("; ")
@@ -152,6 +244,7 @@ class CarVehicleController(private val appContext: Context) {
                     gear = initialGear ?: it.gear,
                     speedKmh = initialSpeed ?: it.speedKmh,
                     subscribedProperties = subscribed,
+                    isMockVhal = isMockVhal,
                     lastEventTimeMs = System.currentTimeMillis()
                 )
             }
@@ -297,7 +390,24 @@ class CarVehicleController(private val appContext: Context) {
         }
     }
 
+    private fun registerMonzaBroadcastReceiver() {
+        if (isBroadcastRegistered) return
+        runCatching {
+            appContext.registerReceiver(
+                vehicleBroadcastReceiver,
+                IntentFilter(ACTION_MONZA_VEHICLE_BROADCAST)
+            )
+            isBroadcastRegistered = true
+        }.onFailure { err ->
+            LogUtils.w(TAG, "Failed to register vehicle.system.broadcast receiver: ${err.message}")
+        }
+    }
+
     fun release() {
+        if (isBroadcastRegistered) {
+            runCatching { appContext.unregisterReceiver(vehicleBroadcastReceiver) }
+            isBroadcastRegistered = false
+        }
         runCatching {
             if (isCallbackRegistered) {
                 carPropertyManager?.unregisterCallback(propertyCallback)
@@ -315,5 +425,12 @@ class CarVehicleController(private val appContext: Context) {
         private const val TAG = "CarVehicleController"
         private const val VENDOR_GROUP_MASK = 0xF0000000.toInt()
         private const val VENDOR_GROUP_VALUE = 0x20000000
+        private const val PROP_MONZA_MCU_RVC = 0x2870002B
+        private const val ACTION_MONZA_VEHICLE_BROADCAST = "vehicle.system.broadcast"
+        private const val EXTRA_NOTIFICATION = "notification"
+        private const val EXTRA_STATUS = "status"
+        private const val NOTIFICATION_BACKCAR_VIEW = "backcar_view"
+        private const val STATUS_VALID = "valid"
+        private const val STATUS_INVALID = "invalid"
     }
 }

@@ -63,6 +63,7 @@ data class VehicleState(
     val speedKmh: Float? = null,
     val subscribedProperties: List<String> = emptyList(),
     val isDemoMode: Boolean = false,
+    val isMockVhal: Boolean = false,
     val lastEventTimeMs: Long = 0L
 )
 
