@@ -1,6 +1,6 @@
 # 2024 款雪佛兰科鲁泽（Chevrolet MONZA）实车硬件与系统档案
 
-> 本档案由实车车机工程模式与原生设置界面的 7 张实拍照片整理脱敏而成（已剔除 VIN 码、序列号及人像信息），作为本仓库长期硬件适配参考依据，原始大体积照片无需保留在仓库中。
+> 本档案由实车工程模式实拍信息与首次 WiFi ADB 实机探测数据整理脱敏而成（已剔除 VIN 码、序列号、MAC 地址及人像信息），作为本仓库长期硬件适配参考依据。详细实车调试排障与踩坑记录另见 [MONZA_2024_REAL_CAR_DEBUG_NOTES.md](./MONZA_2024_REAL_CAR_DEBUG_NOTES.md)。
 
 ---
 
@@ -30,22 +30,22 @@
   - `cpu6 ~ cpu7`：2 颗大核（实拍空闲/降频态 `909000 kHz`）
 - **电源管理芯片（PMIC）**：`MT6358`（温控通道含 `mt6358tsbuck1~3`、`mtktsAP`、`mtktscpu`、`mtktspmic`、`mtktswmt`、`mtktspa` 等；实拍常态 CPU 约 50°C、AP 约 47°C、PMIC 约 45°C）
 - **内存（核心约束）**：
-  - **总 RAM：`3.0 GB`**
-  - **原厂常态平均占用：`2.2 GB`（可用余量仅约 `800 MB`）**
+  - **总 RAM：`3.0 GB`**（系统可见 `2827 MB`）
+  - **原厂常态占用**：约 `1.65 ~ 2.2 GB`（可用余量约 `800 ~ 1180 MB`）；原厂桌面 `com.jsbd.launcher` 单进程即占约 `111 MB` PSS，本桌面控制在 `28 ~ 55 MB` PSS 以内。
+  - **存储空间**：`/data` 分区总计 `12 GB`（实测可用约 `8.9 GB`）。
   - 开发结论：自定义桌面必须严控常驻内存，禁止加载高分辨率静态位图背景，图标必须降采样并放入有界 LRU 缓存。
 
 ---
 
-## 3. 双联屏 UI 布局与系统常驻区域
+## 3. 双联屏 UI 布局与系统常驻区域（ADB 实测值）
 
-- **右侧中控触控屏左侧边缘**：常驻原厂垂直 5 图标 Dock 栏（带纵向发光分隔线），即使进入原生 Android「设置」和「工厂设置」页面依然固定显示。图标自上而下依次为：
-  1. 首页（Home）
-  2. 音乐（Media）
-  3. 导航（Navigation）
-  4. 手机互联（CarPlay / CarLife / HiCar）
-  5. 应用入口 / 系统快捷图标
-- **右上角常驻状态栏**：定位图标、蓝牙图标（连接时）、4G 信号格、24 小时制时钟（`HH:mm`）。
-- **开发结论**：所有自定义页面必须同时监听 `WindowInsets` 并提供可调左侧安全留白，避免与左侧原厂常驻 Dock 重叠。
+- **显示屏架构**：安卓侧 `DisplayManager` 仅暴露 **1 块物理屏**（中控屏 `Display#0`：`1920 × 720 px`，`160 dpi`，`density = 1.0`，`58.7 Hz`）；`InstrumentClusterService` 未绑定渲染器，左侧 10.25 寸全彩液晶仪表由独立 MCU/RTOS 域直接驱动。
+- **右侧中控触控屏常驻区域（`WindowInsets` 实测）**：
+  - 左侧常驻原厂垂直 5 图标 Dock 栏 `LeftCarNavigationBar`：**精确宽 `164 px`**（`[0, 0][164, 720]`），由 `com.android.systemui` + `com.jsbd.systemui.plugin` 承载；
+  - 顶部状态栏 `StatusBar`：**精确高 `60 px`**（`[0, 0][1920, 60]`）；
+  - **App 实际可用视口：`1756 × 660 dp`**（`sw556dp`）。
+- **原厂软件生态栈**：JSBD（`com.jsbd.launcher` / `multimedia` / `btactivity` / `rvcservice` / `systemui.plugin`）+ Ecarx（`ecarx.settings` / `ecarx.debugtools`）+ MediaTek（含 `com.mediatek.duraspeed` 后台管理）+ 高德车机版（`com.autonavi.amapauto`）+ 酷我车机版（`cn.kuwo.kwmusiccar`）+ 手机互联（`com.njda.carplay` / `carlife` / `hicar`）。
+- **开发结论**：所有自定义页面必须监听 `WindowInsets` 并使用 `values-h600dp/dimens.xml` 适配 `160 dpi` 实车大字号与大图标；左侧原厂 Dock 无系统返回键，需通过全局悬浮返回圆点弥补。
 
 ---
 
@@ -63,20 +63,11 @@
 
 ---
 
-## 5. 工程模式已确认暴露的车控与通信回调信号
+## 5. 实车车控 VHAL 与 MCU 信号探测结论
 
-以下信号在原厂工程模式左侧「回调结果」面板中明确存在，待上车运行 `DiagnosticsActivity` 与 `scripts/monza_adb_probe.sh` 后进一步确认其底层走标准 AAOS `CarPropertyManager`（VHAL）还是厂家私有 MCU 服务：
+经上车运行 `DiagnosticsActivity` 与 `dumpsys car_service` / `VehicleEmulator_v2_0` 实测确认：
 
-- **车身与驾驶信号**：
-  - 档位状态
-  - 车速状态（界面标注单位 `m/h`）
-  - 车门状态
-  - 灯光状态
-  - 车窗状态
-  - 座椅加热状态
-  - 钥匙状态
-  - 当前空调配置
-  - SOS 上报
-  - 当前摄像头输入（`1-Normal; 2-HD`）与摄像头类型配置
-- **通信与定位状态**：
-  - 网络类型、运营商、IP、Wi-Fi IP、CSQ / dBm、定位类型、SIM 卡状态、多路网络可用状态、FPGA 固件版本
+- **标准 AAOS VHAL 为模拟桩**：标准 `CURRENT_GEAR (0x11400401)` 与 `PERF_VEHICLE_SPEED (0x11600207)` 返回 AOSP 默认模拟值（`INFO_MAKE = Toy Vehicle`），不会随实车换挡或行驶更新。
+- **真实 MCU 信号走私有 Vendor VHAL（`0x2870xxxx`）**：底层通过 `VehicleEmulator_v2_0` 串口帧映射至 `ID_MCU_VEHICLE_RVC (0x2870002b)`、`ID_MCU_VEHICLE_GEAR (0x2870002c)`、`ID_MCU_VEHICLE_SPEED (0x28700029)`、`ID_MCU_VEHICLE_DOOR (0x28700028)` 等属性，均受 `CAR_VENDOR_EXTENSION`（`signature|privileged`）权限保护，普通第三方 APK 无法直接读取。
+- **开放倒车广播**：挂入/退出 R 挡时，原厂 `com.jsbd.rvcservice` 会发出开放广播 `vehicle.system.broadcast`（`notification=backcar_view`，`status=valid/invalid`）。
+- **工程模式回调面板（供参考）**：档位/车速/车门/灯光/车窗/座椅加热/钥匙/空调/SOS/摄像头输入与 4G/Wi-Fi 通信状态（由原厂系统级应用 `ecarx.debugtools` 读取）。

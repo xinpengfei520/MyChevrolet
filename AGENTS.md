@@ -7,11 +7,11 @@
 ## 1. 项目概览与目标实车画像
 
 - **项目定位**：面向 **2024 款雪佛兰科鲁泽（Chevrolet MONZA）双联屏车机** 的自定义桌面（Custom Launcher）及配套安全可逆 ADB 调优工具集。
-- **目标车机实拍硬件与系统画像**：
-  - **车型与屏幕**：双 10.25 英寸宽屏双联屏（左全彩仪表 + 右中控触控屏），中控屏**左侧常驻原厂 5 图标垂直 Dock 栏**、右上角常驻状态栏。
-  - **系统环境**：机型代号 `eemc21ap1_64_car`，**Android 10（API 29）**，64 位 ARM64，Linux 内核 `4.14.141+`，版本号 `QP1A.190711.020 test-keys`。
-  - **硬件约束**：联发科 MTK 8 核（6×1.7GHz + 2 大核，PMIC `MT6358`）；**总 RAM 仅 3.0 GB，原厂系统常态已占约 2.2 GB（可用仅 ~800 MB）**。因此本应用必须严控内存与位图占用。
-  - **工程模式与调试**：车机拨号盘输入 `*#111#*` 按拨号键可进入工程模式（含 `WIFI ADB`、`ADB模式切换`、`原生设置入口`、`工厂设置` 等；支持亮度 10–255 与档位/车速/车门/灯光/空调等信号回调；完整脱敏硬件与固件参数见 `docs/MONZA_2024_HARDWARE_PROFILE.md`）。
+- **目标车机实测硬件与系统画像**：
+  - **车型与屏幕**：双 10.25 英寸宽屏双联屏（左全彩液晶仪表为独立 MCU/RTOS 域，安卓侧仅暴露右中控 `Display#0`：`1920×720 px @ 160 dpi`，`density = 1.0`），左侧常驻原厂 5 图标垂直 Dock 栏（精确 **`164 px`**）、顶部常驻状态栏（精确 **`60 px`**），App 可用视口 **`1756×660 dp`**。
+  - **系统环境**：机型代号 `eemc21ap1_64_car`，**Android 10（API 29）**，64 位 ARM64，Linux 内核 `4.14.141+`，版本号 `QP1A.190711.020 test-keys`（JSBD + Ecarx + MediaTek 方案）。
+  - **硬件约束**：联发科 MTK 8 核（6×1.7GHz + 2 大核，PMIC `MT6358`）；**总 RAM 仅 3.0 GB（可用约 800–1180 MB），`/data` 可用约 8.9 GB**。因此本应用必须严控内存与位图占用（`AppIconCache` 4MB LRU 上限，封面图降采样 `<= 160px`）。
+  - **工程模式与实车调试**：车机拨号盘输入 `*#111#*` 按拨号键进入工程模式（含 `WIFI ADB`、`原生设置入口` 等）；WiFi ADB 授权弹窗可通过开发者选项开启「模拟辅助显示 480P」并双指缩放小窗触发；完整硬件基线与踩坑手册见 `docs/MONZA_2024_HARDWARE_PROFILE.md`、`docs/MONZA_2024_ADAPTATION_GUIDE.md`、`docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md`。
 - **模块结构**：单应用模块 `:automotive`，包名 / `namespace` / `applicationId` 均为 `com.vance.xin.my.chevrolet`。
 
 ---
@@ -75,24 +75,29 @@ CI 与发布（`.github/workflows/android.yml`）：
 - `App.kt`：自定义 `Application`，提供全局 `App.application`，并在 `onTrimMemory` / `onLowMemory` 时自动收缩/清空图标 LRU 缓存。
 - `base/BaseBindingActivity.kt`：泛型反射 ViewBinding 基类，生命周期严格按 `initView()` → `initObserver()` → `initData()` 顺序执行；保留透明系统栏与 `WindowInsets` 回调以适配原厂左侧常驻 Dock。
 - `ui/`：
-  - `MainActivity.kt`：支持设为默认桌面（`MAIN` + `HOME` + `DEFAULT` + `LAUNCHER`，`singleTask`）的 CarPlay 风格双栏首页：左侧为时间/挡位/车速/内存监控/亮度调节/4 格置顶快捷入口，右侧为 `PagerSnapHelper` 横向分页应用网格（支持长按置顶/详情/隐藏、动态包变更监听与防并发换挡大字浮层）。
-  - `AppPageAdapter.kt`：固定 2 行 × 4/5 列等权 `GridLayout` 分页适配器，自适应超宽矮屏。
-  - `DiagnosticsActivity.kt`：内置车机实机探针与双联屏偏好设置页（左侧 Dock 避让留白实时调节、网格列数、隐藏应用恢复、报告一键复制/导出）。
+  - `MainActivity.kt`：支持设为默认桌面（`MAIN` + `HOME` + `DEFAULT` + `LAUNCHER`，`singleTask`，声明 `distractionOptimized=true`）的 CarPlay 风格双栏首页：左侧为单行日期大时钟、CarPlay 音乐媒体控制卡（歌名/封面 + 上一首/播放暂停/下一首）、高德地图 & Apple CarPlay 双大磁贴（长按可自定义）、大号易拖拽 10–255 亮度条；右侧为 `4×2` 大图标 `PagerSnapHelper` 横向分页网格 + 底部居中胶囊指示器（支持长按详情/隐藏、动态包变更监听）。
+  - `AppPageAdapter.kt`：等权 `GridLayout` 分页适配器（默认 2 行 × 4 列大图标），通过 `values-h600dp/dimens.xml` 专项适配实车 `160 dpi` 超宽屏。
+  - `DiagnosticsActivity.kt`：内置车机实机探针与双联屏偏好设置页（4 语言切换、左侧 Dock 避让留白、网格列数、悬浮返回圆点开关、实时歌名通知监听授权、隐藏应用恢复、报告一键复制/导出）。
+- `service/`：
+  - `FloatingBackAccessibilityService.kt`：基于 `TYPE_ACCESSIBILITY_OVERLAY` 的全局侧边可拖动悬浮返回圆点（`78dp`，单击触发 `GLOBAL_ACTION_BACK`，自动吸附左右边缘并记忆位置）。
+  - `CockpitMediaListenerService.kt`：轻量化 `NotificationListenerService`，用于获取 `MediaSessionManager` 实时播放歌名、歌手与封面。
+- `media/`：
+  - `MediaCockpitController.kt`：双通道媒体控制器（优先 `MediaSession` 实时元数据与 `TransportControls`，无授权或原厂播放器未暴露会话时自动回退零权限 `AudioManager.dispatchMediaKeyEvent`）。
 - `car/`：
-  - `VehicleState.kt`：`CarConnectionStatus`、`GearPosition`、AOSP `VehicleGear` 与车速换算器 `GearMapper`、`CarPropertyProbeItem`。
-  - `CarVehicleController.kt`：完整空安全与 `SecurityException` 隔离的 `CarPropertyManager` 封装，订阅 `CURRENT_GEAR` / `PERF_VEHICLE_SPEED` 并提供 `probeAllCarProperties()` 全量枚举标准与 Vendor VHAL 属性及模拟换挡演示。
+  - `VehicleState.kt` 与 `CarVehicleController.kt`：完整空安全与 `SecurityException` 隔离的 VHAL 探测与倒车广播（`vehicle.system.broadcast`）封装，保留供 `DiagnosticsActivity` 探针与标准 AAOS 兼容使用（科鲁泽首页不接入模拟挡位/车速）。
 - `diagnostics/MonzaDiagnosticsCollector.kt`：采集系统固件、全量 `DisplayManager` 屏幕与 Insets、3GB 内存水位、VHAL 枚举和原厂车载相关包名，支持导出至应用外部存储目录 `diagnostics/monza_probe_report.txt`。
-- `data/LauncherPrefs.kt`：`SharedPreferences` 偏好存储（左侧 Dock 避让、网格列数、换挡浮层开关、置顶与隐藏应用）。
+- `data/LauncherPrefs.kt`：`SharedPreferences` 偏好存储（应用内语言、左侧 Dock 避让、网格列数、悬浮返回开关及记忆坐标、双大磁贴自定义包名、隐藏应用）。
 - `vm/`：
   - `AppListViewModel.kt`：使用 `Mutex.withLock` 在 `Dispatchers.IO` 扫描桌面应用并预降采样缓存图标，通过 `StateFlow<AppListUiState>` 发布。
-  - `AppPaginationHelper.kt`：纯 Kotlin 应用过滤、车机场景智能推荐置顶与分页逻辑（已配单元测试）。
+  - `AppPaginationHelper.kt` & `CockpitShortcutResolver.kt`：纯 Kotlin 应用过滤、分页、导航/互联/音乐智能匹配逻辑（均已配单元测试）。
 - `entity/AppInfoEntity.kt`：轻量化应用信息模型（不直接持有大尺寸 `Drawable`）。
-- `utils/`：`AppIconCache.kt`（96×96 px / 4MB 上限有界 LRU 图标缓存）、`BrightnessHelper.kt`（10–255 系统亮度写入与窗口亮度兜底）、`ViewBindingUtil.kt`、`LogUtils.kt`、`StatusBar.kt`、`SystemHelper.kt`、`OsUtils.java`。
+- `utils/`：`AppIconCache.kt`（144×144 px / 4MB 上限有界 LRU 图标缓存）、`BrightnessHelper.kt`（10–255 系统亮度写入与窗口亮度兜底）、`LocaleHelper.kt`（API 29 兼容的应用内 4 语言切换）、`ViewBindingUtil.kt`、`LogUtils.kt`、`StatusBar.kt`、`SystemHelper.kt`、`OsUtils.java`。
 - `ext/ViewExt.kt`：View 显隐、位移动画与节流点击（`onThrottledClick`）。
 
 资源根目录：`automotive/src/main/res/`
-- `drawable/bg_cockpit_*.xml`、`bg_gear_*.xml`：纯 XML 渐变与圆角玻璃卡片背景（零位图内存占用）。
-- `layout/activity_main.xml`、`item_app_page.xml`、`item_app.xml`、`item_pinned_app.xml`、`activity_diagnostics.xml`。
+- `values/dimens.xml` 与 `values-h600dp/dimens.xml`：紧凑屏幕与 2024 科鲁泽实车（`1756×660dp`）双套响应式尺寸配置；`values/`、`values-zh-rCN/`、`values-ja/`、`values-ko/` 提供完整 4 语言本地化。
+- `drawable/bg_cockpit_*.xml`、`bg_shortcut_tile_*.xml`、`bg_brightness_*.xml`、`bg_floating_back_dot.xml`：纯 XML 渐变、圆角卡片与矢量图标（零位图背景内存占用）。
+- `layout/activity_main.xml`、`item_app_page.xml`、`item_app.xml`、`activity_diagnostics.xml`。
 
 ---
 
@@ -116,5 +121,8 @@ CI 与发布（`.github/workflows/android.yml`）：
 ## 6. 已知注意项与遗留代码提醒
 
 1. **混淆与反射风险**：`BaseBindingActivity` 与 `ViewBindingUtil` 依赖泛型反射调用 ViewBinding 的 `inflate`/`bind`；若未来开启 `isMinifyEnabled = true`，必须在 `automotive/proguard-rules.pro` 中补充对应 keep 规则。
-2. **车控权限与厂家私有通道**：`CAR_POWERTRAIN` / `CAR_SPEED` 在部分 AAOS 车机上属于 `signature|privileged` 权限，且厂家可能将部分信号（车门、空调、座椅加热等）放在私有 MCU 服务或广播中；需待实机运行 `DiagnosticsActivity` 与 `scripts/monza_adb_probe.sh` 后按实测结果做第二阶段精确对接。
+2. **实车权限与服务保护红线（实测总结）**：
+   - `enabled_accessibility_services` 中原厂已默认启用 `com.jsbd.systemui.plugin/.navigationbar.AppWatcherService`，通过 ADB 启用本应用的 `FloatingBackAccessibilityService` 时必须用 `:` **追加**，禁止直接覆盖；且 `grant` 后不要执行 `am force-stop`，否则 Android 10 会自动移除该包的无障碍服务。
+   - 2024 科鲁泽标准 AAOS VHAL（`CURRENT_GEAR` / `PERF_VEHICLE_SPEED`）为 `Toy Vehicle` 模拟桩，真实 MCU 属性在 `0x2870xxxx`（受 `CAR_VENDOR_EXTENSION` 系统签名保护），左仪表为独立 MCU/RTOS 域；详见 `docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md`。
+   - 连 iPhone 热点若遇到第三方 App `UnknownHostException`，属 IPv6 链路本地 DNS 与 Android 10 `dnsresolver` 兼容故障，可通过启用系统原生私人 DNS `dns.alidns.com` 彻底解决。
 3. **遗留工具类注意**：`SystemHelper.kt` 中的定位开关与静默卸载依赖隐藏私有 API，仅在系统权限 / Device Owner 环境下生效；`OsUtils.java` 属于早期遗留工具类，新增功能优先用 Kotlin 实现。

@@ -16,13 +16,16 @@
 
 ---
 
-## 二、进入车机工程模式并连接 ADB
+## 二、进入车机工程模式并触发 WiFi ADB 授权
+
+> 完整实车踩坑与排障指南（含 macOS `No route to host`、iPhone 热点 DNS 死锁修复等）见 [MONZA_2024_REAL_CAR_DEBUG_NOTES.md](./MONZA_2024_REAL_CAR_DEBUG_NOTES.md)。
 
 1. 打开车机原厂**电话拨号盘**，输入 **`*#111#*`** 并点击**拨号键**进入工程模式。
-2. 确认开发者选项已开启（可从工程模式「原生设置入口」进入确认）。
-3. 选择以下任一连接方式：
-   - **WiFi ADB（推荐，最省事）**：让电脑与车机连入同一手机热点，点击工程模式里的 **`WIFI ADB`**，记下车机 IP（如 `192.168.43.100`，默认端口通常为 `5555`）。
-   - **USB ADB**：点击工程模式里的 **`ADB模式切换`** 切到 USB Device 模式，用双公头 USB 线连接电脑。
+2. 点击 **`WIFI ADB`**，车机将短暂卡顿并自动重启。
+3. 再次拨号 **`*#111#*`** → **`原生设置入口`** → `更多` → `系统` → `关于` → 连点版本号 8 次开启开发者选项，确认 **`USB 调试`** 开启，并下滑打开 **`模拟辅助显示设备` → `480P (安全)`**（屏幕出现小窗）。
+4. 手机开热点，车机与电脑（或手机端「甲壳虫 ADB 助手」）连入同一热点，执行 `adb connect <车机IP>:5555`。
+5. **双指缩放车机上的模拟辅助显示小窗**触发桌面重载，即可弹出「允许 USB 调试吗？」弹窗，勾选一律允许并确定（若未弹出请先 `adb kill-server && adb start-server` 后重试）。
+6. 授权成功后关闭模拟显示小窗：`adb -s <车机IP>:5555 shell settings put global overlay_display_devices null`。
 
 ---
 
@@ -32,7 +35,8 @@
 # 1. 安装 MyChevrolet 桌面（WiFi ADB 时加上 -s <车机IP>:5555）
 ./scripts/monza_adb_tune.sh -s <车机IP>:5555 install
 
-# 2. 授予系统全局亮度调节等安全权限（并探测车控权限开放情况）
+# 2. 一键安全授权（系统全局亮度 + 悬浮窗 + 悬浮返回无障碍服务 + 实时歌名监听；保留原厂已有服务）
+#    注意：请勿在 grant 后执行 am force-stop，否则 Android 10 会注销该包的无障碍服务
 ./scripts/monza_adb_tune.sh -s <车机IP>:5555 grant
 
 # 3. 在车机上打开 MyChevrolet，点击右上角「诊断与设置」->「导出报告」
@@ -76,9 +80,13 @@
 
 ---
 
-## 六、带回探测报告进入第二阶段深度适配
+## 六、连接手机热点时第三方 App 提示「网络不佳」的快速修复
 
-下车后把 `diagnostics_output/monza_<时间戳>/` 中的以下关键内容发给我（分享前可自行遮挡 VIN 与序列号）：
-- `02_display_and_insets.txt`：确认精确分辨率、DPI、左侧常驻 Dock 真实像素宽度，以及左侧仪表盘是否暴露为独立 `Display`。
-- `03_memory_profile.txt` + `04_packages_and_home.txt`：定制科鲁泽专属安全瘦身清单与原厂导航/音乐/电话一键对接。
-- `05_car_service_and_mcu.txt` + `06_app_probe_report.txt`：确认换挡、车速、车门、空调、座椅加热走标准 VHAL 还是原厂私有 MCU 通道，并验证 `test-keys` 权限边界。
+实车验证：若连 iPhone 热点后第三方 App 报 `UnknownHostException` / 网络不佳，并非车机封网，而是 iPhone 热点下发的 IPv6 链路本地 DNS 触发了 Android 10 `dnsresolver` 故障锁定。可启用系统原生加密 DNS 一键修复（内置 4G 与 Wi-Fi 热点双网实测可用）：
+
+```bash
+adb -s <车机IP>:5555 shell settings put global private_dns_mode hostname
+adb -s <车机IP>:5555 shell settings put global private_dns_specifier dns.alidns.com
+```
+
+更多实车踩坑记录与排障细节请查阅 [MONZA_2024_REAL_CAR_DEBUG_NOTES.md](./MONZA_2024_REAL_CAR_DEBUG_NOTES.md)。
