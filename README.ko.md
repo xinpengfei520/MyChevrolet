@@ -8,6 +8,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%20Automotive%2010%2B-3DDC84.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.8.0-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Gradle](https://img.shields.io/badge/Gradle-8.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Download](https://img.shields.io/badge/Download-v1.0.1-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/stargazers)
@@ -35,6 +36,7 @@
 
 - [이 프로젝트 소개](#이-프로젝트-소개)
 - [기능](#기능)
+- [스크린샷](#스크린샷)
 - [아키텍처](#아키텍처)
 - [요구 사항](#요구-사항)
 - [설치](#설치)
@@ -63,7 +65,27 @@
 - ✅ **순정 좌측 고정 독 안전 영역 대응** — Android `WindowInsets`를 자동 반영하는 동시에 실시간 조절 및 영구 저장이 가능한 좌측 추가 여백 슬라이더(`0–160 dp`)를 제공해 순정 5아이콘 독과의 충돌을 방지합니다.
 - ✅ **방어적 Android Car API 및 기어 HUD** — `CarPropertyManager`(`CURRENT_GEAR`, `PERF_VEHICLE_SPEED`)를 null 및 `SecurityException`으로부터 안전하게 격리하며, 연속 변속 시 경합을 막는 중앙 기어 HUD와 탭으로 순환하는 `P/R/N/D` 데모 기능을 지원합니다.
 - ✅ **내장 실차 진단 프로브** — `DiagnosticsActivity`가 모든 `DisplayManager` 디스플레이, 실측 `WindowInsets`, 실시간 RAM/앱 PSS, 전체 VHAL·벤더(Vendor) 속성 목록, 순정 차량 관련 패키지를 스캔하고 복사 및 `monza_probe_report.txt` 내보내기를 지원합니다.
+- ✅ **4개 언어 앱 내 현지화 및 전용 콕핏 아이콘** — README와 동일한 `English`·`简体中文`·`日本語`·`한국어` 4개 언어 UI 리소스, 주행 중 표시를 보장하는 `distractionOptimized` 설정, 전용 다크 콕핏 Adaptive Icon을 제공합니다.
 - ✅ **가역적 ADB 진단 및 튜닝 스크립트** — 읽기 전용 진단 스크립트([monza_adb_probe.sh](scripts/monza_adb_probe.sh))와 순정 `HOME` 자동 백업/복원 및 핵심 시스템 패키지 보호 목록이 내장된 튜닝 스크립트([monza_adb_tune.sh](scripts/monza_adb_tune.sh))를 제공합니다.
+
+## 스크린샷
+
+2024년형 Chevrolet Monza 화면 비율(`1920 × 720`, `213 dpi`, `3 GB RAM`)에 맞춰 구성한 Android Automotive OS 에뮬레이터 실행 화면입니다:
+
+| CarPlay 스타일 2분할 콕핏 (한국어) | 주행 중 실시간 기어 HUD (`D · 59 km/h`) |
+| :---: | :---: |
+| ![한국어 콕핏 화면](docs/images/screenshot_dashboard_ko.webp) | ![주행 기어 HUD](docs/images/screenshot_gear_hud.webp) |
+| **내장 VHAL 프로브 및 듀얼 스크린 설정** | **AAOS 앱 서랍의 커스텀 전용 아이콘** |
+| ![실차 진단 및 설정 화면](docs/images/screenshot_diagnostics.webp) | ![커스텀 앱 아이콘](docs/images/screenshot_app_drawer.webp) |
+
+<details>
+<summary><b>기타 내장 다국어 UI 미리보기 (English · 简体中文 · 日本語)</b></summary>
+
+| English | 简体中文 | 日本語 |
+| :---: | :---: | :---: |
+| ![English UI](docs/images/screenshot_dashboard.webp) | ![중국어 UI](docs/images/screenshot_dashboard_zh.webp) | ![일본어 UI](docs/images/screenshot_dashboard_ja.webp) |
+
+</details>
 
 ## 아키텍처
 
@@ -252,6 +274,7 @@ MyChevrolet/
 - [x] CarPlay 스타일 2분할 가로 런처, 페이징 앱 그리드(`4×2` / `5×2`), 빠른 실행 고정 및 앱 숨김/복원
 - [x] 3.0 GB RAM 최적화(제로 비트맵 XML 콕핏 UI + `4 MB` 한도 LRU 아이콘 캐시)
 - [x] 방어적 `CarPropertyManager` 래퍼, 밝기 슬라이더(`10–255`), 내장 `DiagnosticsActivity` VHAL/디스플레이 프로브
+- [x] 영어/중국어/일본어/한국어 4개 언어 앱 내 현지화, `distractionOptimized` 주행 표시 지원 및 커스텀 콕핏 아이콘
 - [x] 가역적 ADB 진단 및 튜닝 스크립트(`monza_adb_probe.sh` / `monza_adb_tune.sh`)
 - [ ] 실차 `monza_adb_probe.sh` 결과 기반 정확한 해상도·DPI·순정 좌측 독 너비 보정
 - [ ] 검증된 VHAL / OEM MCU 채널 기반 2단계 차량 신호 연동(도어, 공조, 열선 시트, 조명)
@@ -273,7 +296,12 @@ MyChevrolet/
 
 ## 라이선스
 
-현재 이 저장소에는 `LICENSE` 파일이 포함되어 있지 않습니다. 별도 라이선스가 명시적으로 추가되기 전까지 모든 권리는 작성자에게 있습니다.
+이 프로젝트는 **MIT License**에 따라 배포됩니다. 전문은 [LICENSE](LICENSE) 파일을 확인하세요.
+
+```text
+MIT License
+Copyright (c) 2024-2026 Xin Vance
+```
 
 ## 감사의 글
 

@@ -8,6 +8,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%20Automotive%2010%2B-3DDC84.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.8.0-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Gradle](https://img.shields.io/badge/Gradle-8.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Download](https://img.shields.io/badge/Download-v1.0.1-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/stargazers)
@@ -35,6 +36,7 @@
 
 - [このプロジェクトについて](#このプロジェクトについて)
 - [機能](#機能)
+- [スクリーンショット](#スクリーンショット)
 - [アーキテクチャ](#アーキテクチャ)
 - [動作環境](#動作環境)
 - [インストール](#インストール)
@@ -63,7 +65,27 @@
 - ✅ **純正左常駐ドックの安全領域対応** — Android の `WindowInsets` を取得しつつ、リアルタイムに調整・保存できる左余白スライダー（`0–160 dp`）を備え、純正 5 アイコンドックとの重なりを回避。
 - ✅ **防御的な Android Car API とギア HUD** — `CarPropertyManager`（`CURRENT_GEAR`、`PERF_VEHICLE_SPEED`）を null / `SecurityException` から完全隔離し、連続シフト時の競合を防ぐ中央ギア HUD とタップによる `P/R/N/D` デモ機能を搭載。
 - ✅ **内蔵実機診断プローブ** — `DiagnosticsActivity` が全 `DisplayManager` ディスプレイ、実測 `WindowInsets`、リアルタイム RAM／アプリ PSS、全 VHAL・Vendor プロパティ一覧、純正関連パッケージを収集し、コピーおよび `monza_probe_report.txt` へのエクスポートに対応。
+- ✅ **4 言語アプリ内ローカライズと専用コックピットアイコン** — README と同じ `English`・`简体中文`・`日本語`・`한국어` の 4 言語 UI リソース、走行中表示対応の `distractionOptimized` 設定、専用ダークコックピット Adaptive Icon を搭載。
 - ✅ **可逆な ADB 診断・チューニングスクリプト** — 読み取り専用の診断スクリプト（[monza_adb_probe.sh](scripts/monza_adb_probe.sh)）と、純正 `HOME` 自動バックアップ／復元およびコアシステム保護リスト付きのチューニングスクリプト（[monza_adb_tune.sh](scripts/monza_adb_tune.sh)）を同梱。
+
+## スクリーンショット
+
+2024 年式 Chevrolet Monza の画面仕様（`1920 × 720`・`213 dpi`・`3 GB RAM`）に合わせて構成した Android Automotive OS エミュレーターでの実機動作キャプチャ：
+
+| CarPlay 風 2 ペインコックピット（日本語） | 走行中リアルタイムギア HUD（`D · 59 km/h`） |
+| :---: | :---: |
+| ![日本語コックピット画面](docs/images/screenshot_dashboard_ja.webp) | ![走行中ギア HUD](docs/images/screenshot_gear_hud.webp) |
+| **内蔵 VHAL プローブ・デュアル画面設定** | **AAOS アプリドロワーの専用アイコン** |
+| ![実機診断と設定画面](docs/images/screenshot_diagnostics.webp) | ![カスタムアプリアイコン](docs/images/screenshot_app_drawer.webp) |
+
+<details>
+<summary><b>その他の対応言語プレビュー（English · 简体中文 · 한국어）</b></summary>
+
+| English | 简体中文 | 한국어 |
+| :---: | :---: | :---: |
+| ![English UI](docs/images/screenshot_dashboard.webp) | ![中国語 UI](docs/images/screenshot_dashboard_zh.webp) | ![韓国語 UI](docs/images/screenshot_dashboard_ko.webp) |
+
+</details>
 
 ## アーキテクチャ
 
@@ -252,6 +274,7 @@ MyChevrolet/
 - [x] CarPlay 風 2 ペイン横画面ランチャー、ページ分割グリッド（`4×2` / `5×2`）、ピン留め・非表示／復元機能
 - [x] 3.0 GB RAM 最適化（ゼロビットマップ XML コックピット UI ＋ `4 MB` LRU アイコンキャッシュ）
 - [x] 防御的な `CarPropertyManager` ラッパー、輝度スライダー（`10–255`）、内蔵 `DiagnosticsActivity` VHAL／ディスプレイプローブ
+- [x] 英・中・日・韓 4 言語アプリ内ローカライズ、`distractionOptimized` 走行表示対応、専用コックピットアイコン
 - [x] 可逆な ADB 診断・チューニングスクリプト（`monza_adb_probe.sh` / `monza_adb_tune.sh`）
 - [ ] 実機 `monza_adb_probe.sh` 出力に基づく正確な解像度・DPI・純正左ドック幅のキャリブレーション
 - [ ] 確認済み VHAL／OEM MCU チャネルに応じた第 2 段階の車両信号連携（ドア・空調・シートヒーター・ライト）
@@ -273,7 +296,12 @@ MyChevrolet/
 
 ## ライセンス
 
-現在、このリポジトリには `LICENSE` ファイルが含まれていません。明示的なライセンスが追加されるまで、すべての権利は作者に帰属します。
+本プロジェクトは **MIT License** の下で公開されています。詳細は [LICENSE](LICENSE) をご覧ください。
+
+```text
+MIT License
+Copyright (c) 2024-2026 Xin Vance
+```
 
 ## 謝辞
 

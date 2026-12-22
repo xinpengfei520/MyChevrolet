@@ -8,6 +8,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%20Automotive%2010%2B-3DDC84.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.8.0-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Gradle](https://img.shields.io/badge/Gradle-8.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Download](https://img.shields.io/badge/Download-v1.0.1-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/stargazers)
@@ -35,6 +36,7 @@
 
 - [为什么选择这个项目](#为什么选择这个项目)
 - [功能特性](#功能特性)
+- [界面预览](#界面预览)
 - [架构](#架构)
 - [环境要求](#环境要求)
 - [安装集成](#安装集成)
@@ -63,7 +65,27 @@
 - ✅ **原厂左侧常驻 Dock 避让适配** — 自动监听系统 `WindowInsets`，并提供实时生效且持久化的左侧额外留白滑块（`0–160 dp`），防止界面内容与原厂 5 图标垂直 Dock 重叠。
 - ✅ **安全车控与防并发换挡 HUD** — `CarVehicleController` 隔离空指针与 `SecurityException`，支持监听 `CURRENT_GEAR` 与 `PERF_VEHICLE_SPEED`，内置防竞态居中换挡大字浮层与点击循环演示（`P/R/N/D`）。
 - ✅ **内置车机实机诊断探针** — `DiagnosticsActivity` 一键扫描全量 `DisplayManager` 屏幕、实测 `WindowInsets`、实时 RAM 与进程 PSS、完整 VHAL 与厂商自定义 Vendor 属性以及原厂包名，支持一键复制与导出 `monza_probe_report.txt`。
+- ✅ **App 四语国际化与专属座舱图标** — 与 README 保持一致的 `English`、`简体中文`、`日本語`、`한국어` 四套原生界面文案，支持 `distractionOptimized` 行驶防锁屏显示与定制深色座舱 Adaptive Icon。
 - ✅ **安全可逆 ADB 探测与调优脚本** — 提供纯只读硬件探测脚本（[monza_adb_probe.sh](scripts/monza_adb_probe.sh)）和可逆调优脚本（[monza_adb_tune.sh](scripts/monza_adb_tune.sh)），切换默认桌面时自动备份原厂 `HOME` 支持一键回滚，冻结进程内置核心系统包白名单保护。
+
+## 界面预览
+
+以下截图均采自按 2024 款雪佛兰科鲁泽参数（`1920 × 720`、`213 dpi`、`3 GB RAM`）配置的 Android Automotive OS 车机模拟器：
+
+| CarPlay 风格双栏座舱首页（简体中文） | 行驶态实时换挡 HUD（`D 挡 · 59 km/h`） |
+| :---: | :---: |
+| ![简体中文座舱首页](docs/images/screenshot_dashboard_zh.webp) | ![行驶态换挡 HUD](docs/images/screenshot_gear_hud.webp) |
+| **内置 VHAL 实机探针与双联屏设置页** | **AAOS 应用抽屉中的自定义专属图标** |
+| ![实机探针与设置](docs/images/screenshot_diagnostics.webp) | ![自定义应用图标](docs/images/screenshot_app_drawer.webp) |
+
+<details>
+<summary><b>展开查看其他内置多语言界面效果（English · 日本語 · 한국어）</b></summary>
+
+| English | 日本語 | 한국어 |
+| :---: | :---: | :---: |
+| ![英文界面](docs/images/screenshot_dashboard.webp) | ![日文界面](docs/images/screenshot_dashboard_ja.webp) | ![韩文界面](docs/images/screenshot_dashboard_ko.webp) |
+
+</details>
 
 ## 架构
 
@@ -252,6 +274,7 @@ MyChevrolet/
 - [x] CarPlay 风格双栏宽屏桌面、横向分页网格（`4×2` / `5×2`）、快捷置顶与应用隐藏/恢复
 - [x] 3.0 GB RAM 内存优化（零位图 XML 座舱主题 + `4 MB` 有界 LRU 图标缓存）
 - [x] 容错隔离的 `CarPropertyManager` 车控封装、亮度滑块（`10–255`）与内置 `DiagnosticsActivity` VHAL/双屏探针
+- [x] 完整英/中/日/韩四语应用内国际化、`distractionOptimized` 行车显示支持与自定义座舱图标
 - [x] 安全可逆的 ADB 探测与调优脚本（`monza_adb_probe.sh` / `monza_adb_tune.sh`）
 - [ ] 根据实车 `monza_adb_probe.sh` 数据精准标定分辨率、DPI 与原厂左侧 Dock 像素宽度
 - [ ] 第二阶段基于实测 VHAL / MCU 通道接入更多车身状态（车门、空调、座椅加热、灯光）
@@ -273,7 +296,12 @@ MyChevrolet/
 
 ## 许可证
 
-本仓库当前尚未添加 `LICENSE` 文件。在明确添加开源许可证之前，作者保留所有权利。
+本项目基于 **MIT License** 开源，完整条款请参见 [LICENSE](LICENSE)。
+
+```text
+MIT License
+Copyright (c) 2024-2026 Xin Vance
+```
 
 ## 致谢
 

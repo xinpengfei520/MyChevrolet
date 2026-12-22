@@ -8,6 +8,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%20Automotive%2010%2B-3DDC84.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Kotlin](https://img.shields.io/badge/Kotlin-1.8.0-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![Gradle](https://img.shields.io/badge/Gradle-8.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Download](https://img.shields.io/badge/Download-v1.0.1-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/stargazers)
@@ -35,6 +36,7 @@
 
 - [Why this project](#why-this-project)
 - [Features](#features)
+- [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [Requirements](#requirements)
 - [Installation](#installation)
@@ -63,7 +65,27 @@ The 2024 Chevrolet Monza ships with dual 10.25-inch widescreen displays powered 
 - ✅ **Persistent OEM left dock adaptation** — Listens to Android `WindowInsets` and adds a live-adjustable extra left safe-area slider (`0–160 dp`) so content never collides with the Monza's factory 5-icon vertical sidebar.
 - ✅ **Defensive Android Car API & gear HUD** — Wraps `CarPropertyManager` (`CURRENT_GEAR`, `PERF_VEHICLE_SPEED`) with full null/permission isolation, race-free gear shift HUD overlay, and tap-to-demo `P/R/N/D` simulation.
 - ✅ **Built-in on-device diagnostics probe** — `DiagnosticsActivity` scans all `DisplayManager` screens, real `WindowInsets`, live RAM / app PSS, full VHAL & vendor property lists, and OEM package names, with one-tap copy and export to `monza_probe_report.txt`.
+- ✅ **4-language in-app UI & custom cockpit icon** — Native Android string localization matching the four README languages (`English`, `简体中文`, `日本語`, `한국어`), `distractionOptimized` driving-safe launcher support, and a custom dark-cockpit adaptive icon.
 - ✅ **Reversible ADB probe & tuning scripts** — Read-only hardware probe ([monza_adb_probe.sh](scripts/monza_adb_probe.sh)) and safe tuning helper ([monza_adb_tune.sh](scripts/monza_adb_tune.sh)) with automatic OEM `HOME` backup/rollback and a protected core system package blocklist.
+
+## Screenshots
+
+Captured on an Android Automotive OS emulator configured to match the 2024 Chevrolet Monza's `1920 × 720` (`213 dpi`, `3 GB RAM`) widescreen cockpit profile:
+
+| CarPlay Dual-Pane Cockpit (English) | Live Driving Mode & Gear HUD (`D · 59 km/h`) |
+| :---: | :---: |
+| ![Cockpit Dashboard](docs/images/screenshot_dashboard.webp) | ![Driving Gear HUD](docs/images/screenshot_gear_hud.webp) |
+| **On-Device VHAL Probe & Dual-Screen Settings** | **Custom Adaptive App Icon in AAOS Drawer** |
+| ![Diagnostics & Settings](docs/images/screenshot_diagnostics.webp) | ![Custom App Icon](docs/images/screenshot_app_drawer.webp) |
+
+<details>
+<summary><b>Preview other built-in app languages (简体中文 · 日本語 · 한국어)</b></summary>
+
+| 简体中文 | 日本語 | 한국어 |
+| :---: | :---: | :---: |
+| ![Chinese UI](docs/images/screenshot_dashboard_zh.webp) | ![Japanese UI](docs/images/screenshot_dashboard_ja.webp) | ![Korean UI](docs/images/screenshot_dashboard_ko.webp) |
+
+</details>
 
 ## Architecture
 
@@ -253,6 +275,7 @@ Standard non-Automotive emulators do not expose `android.car` `CarService` or VH
 - [x] Dual-pane CarPlay-style landscape launcher with paginated app deck (`4×2` / `5×2`), pinned quick slots, and hide/restore support
 - [x] 3.0 GB RAM optimization (zero-bitmap XML cockpit UI + bounded `4 MB` LRU icon cache)
 - [x] Defensive `CarPropertyManager` telemetry wrapper, brightness slider (`10–255`), and on-device `DiagnosticsActivity` VHAL/display probe
+- [x] Full 4-language in-app localization (`English`, `简体中文`, `日本語`, `한국어`), `distractionOptimized` driving support, and custom adaptive cockpit icon
 - [x] Reversible ADB probe and tuning scripts (`monza_adb_probe.sh` / `monza_adb_tune.sh`)
 - [ ] Real-vehicle calibration of exact screen resolution, DPI, and OEM left dock width from `monza_adb_probe.sh` output
 - [ ] Second-stage vehicle signal binding (door, HVAC, seat heating, lighting) based on verified VHAL / OEM MCU probe results
@@ -274,7 +297,12 @@ Contributions are welcome. Please read [AGENTS.md](AGENTS.md) for project conven
 
 ## License
 
-No `LICENSE` file is currently included in this repository. All rights remain reserved by the author unless a license is explicitly added.
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for full details.
+
+```text
+MIT License
+Copyright (c) 2024-2026 Xin Vance
+```
 
 ## Acknowledgements
 
