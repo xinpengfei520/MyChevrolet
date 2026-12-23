@@ -64,10 +64,11 @@ android {
     // android.car exists since Android 10 (API level 29) Revision 5.
     useLibrary("android.car")
 
-    buildFeatures.viewBinding = true
-    buildFeatures.buildConfig = true
+    buildFeatures {
+        viewBinding = true
+        buildConfig = true
+    }
     lint.abortOnError = false
-    viewBinding.isEnabled = true
 
     packaging {
         resources {
