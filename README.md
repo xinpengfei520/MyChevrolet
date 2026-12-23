@@ -1,6 +1,6 @@
 # MyChevrolet
 
-**Custom CarPlay-style Android Automotive launcher and reversible ADB diagnostics toolkit built for the 2024 Chevrolet Monza dual-screen head unit.**
+**Custom CarPlay-style Android Automotive launcher and reversible ADB diagnostics toolkit built and real-car verified for the 2024 Chevrolet Monza dual-screen head unit.**
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md)
 
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <sub>Layered architecture of MyChevrolet: CarPlay-inspired cockpit UI, 3 GB RAM icon cache, defensive Android Car API / VHAL telemetry probe, and reversible Monza ADB toolkit.</sub>
+  <sub>Layered architecture of MyChevrolet: CarPlay-inspired cockpit UI, dual-channel media control, 78dp floating Back overlay, 3 GB RAM icon cache, on-device VHAL probe, and reversible Monza ADB toolkit.</sub>
 </p>
 
 <p align="center">
@@ -54,27 +54,26 @@
 
 ## Why this project
 
-The 2024 Chevrolet Monza ships with dual 10.25-inch widescreen displays powered by a 64-bit Android 10 Automotive head unit (`eemc21ap1_64_car`, MediaTek octa-core, 3.0 GB RAM). Because the stock system already consumes roughly 2.2 GB of RAM at idle and pins a 5-icon vertical OEM dock along the left edge of the center screen, generic Android phone launchers suffer from clipping, excessive memory usage, and crashes when querying automotive APIs.
+The 2024 Chevrolet Monza ships with dual 10.25-inch widescreen displays powered by a 64-bit Android 10 Automotive head unit (`eemc21ap1_64_car`, MediaTek octa-core, 3.0 GB RAM, `1920 × 720 @ 160 dpi`). Because the stock system already consumes roughly 2.2 GB of RAM at idle, pins a `164 px` 5-icon vertical OEM dock along the left edge (`1756 × 660 dp` usable viewport), and omits a system Back button on many third-party screens, generic Android phone launchers suffer from tiny UI elements, edge clipping, high memory usage, and awkward navigation.
 
-**MyChevrolet** is engineered specifically around those real hardware constraints. It provides a lightweight, zero-bitmap-background CarPlay-style dual-pane home screen, defensive `android.car` telemetry with an on-device VHAL/display probe, and reversible user-space ADB scripts that never touch `/system`.
+**MyChevrolet** is built and real-car calibrated specifically for the 2024 Monza hardware. It pairs a zero-bitmap-background CarPlay-style dual-pane cockpit with dual-channel music controls, customizable Navigation/CarPlay hero tiles, a global draggable floating Back button, an on-device diagnostics probe, and 100% reversible user-space ADB scripts that never touch `/system`.
 
 ## Features
 
-- ✅ **CarPlay-style dual-pane widescreen cockpit** — Left dashboard column for clock, live gear & speed card, 3 GB RAM monitor, 10–255 brightness slider, and 4 quick-launch slots; right column for a horizontally paginated app deck (`4×2` or `5×2`).
-- ✅ **Engineered for 3.0 GB RAM** — Zero large background bitmaps (pure XML dark cockpit gradients and glass cards) plus a bounded `96×96 px` / `4 MB` LRU icon cache (`AppIconCache`) that automatically trims on `onTrimMemory` / `onLowMemory`.
-- ✅ **Persistent OEM left dock adaptation** — Listens to Android `WindowInsets` and adds a live-adjustable extra left safe-area slider (`0–160 dp`) so content never collides with the Monza's factory 5-icon vertical sidebar.
-- ✅ **Defensive Android Car API & gear HUD** — Wraps `CarPropertyManager` (`CURRENT_GEAR`, `PERF_VEHICLE_SPEED`) with full null/permission isolation, race-free gear shift HUD overlay, and tap-to-demo `P/R/N/D` simulation.
-- ✅ **Built-in on-device diagnostics probe** — `DiagnosticsActivity` scans all `DisplayManager` screens, real `WindowInsets`, live RAM / app PSS, full VHAL & vendor property lists, and OEM package names, with one-tap copy and export to `monza_probe_report.txt`.
-- ✅ **4-language in-app UI & custom cockpit icon** — Native Android string localization matching the four README languages (`English`, `简体中文`, `日本語`, `한국어`), `distractionOptimized` driving-safe launcher support, and a custom dark-cockpit adaptive icon.
-- ✅ **Reversible ADB probe & tuning scripts** — Read-only hardware probe ([monza_adb_probe.sh](scripts/monza_adb_probe.sh)) and safe tuning helper ([monza_adb_tune.sh](scripts/monza_adb_tune.sh)) with automatic OEM `HOME` backup/rollback and a protected core system package blocklist.
+- ✅ **Real-car calibrated CarPlay dual-pane cockpit** — Left column combines a single-row date & large clock, dual-channel **Now Playing media control card** (live title/artist/cover via `MediaSessionManager` with zero-permission `AudioManager` media-key fallback), **dual hero shortcut tiles** (Amap Navigation & Apple CarPlay / Phone, long-press to customize), and a chunky `10–255` brightness slider. Right column presents a clean **`4×2` large-icon paginated app deck** with a centered bottom pill indicator (`values-h600dp` responsive sizing for `160 dpi`).
+- ✅ **Global draggable floating Back button** — Built-in `78dp` golden-ringed side Back dot (`FloatingBackAccessibilityService` via `TYPE_ACCESSIBILITY_OVERLAY`) that snaps to screen edges, remembers its position, and sends `GLOBAL_ACTION_BACK` from any third-party app without breaking the stock OEM `AppWatcherService`.
+- ✅ **Engineered for 3.0 GB RAM** — Zero large background bitmaps (pure XML dark cockpit gradients and glass cards), bounded `144×144 px` / `4 MB` LRU icon cache (`AppIconCache`) with automatic `onTrimMemory` / `onLowMemory` eviction, and cover art downsampling (`<= 160 px`).
+- ✅ **Exact OEM left dock adaptation** — Calibrated to the real Monza `164 px` left dock and `60 px` top status bar via `WindowInsets`, plus a live-adjustable extra left safe-area slider (`0–160 dp`).
+- ✅ **Built-in on-device diagnostics & 4-language UI** — `DiagnosticsActivity` provides instant in-app switching across `English`, `简体中文`, `日本語`, and `한국어`, scans displays, real `WindowInsets`, RAM / app PSS, VHAL & reverse broadcast channels, and OEM packages, and exports `monza_probe_report.txt` in one tap.
+- ✅ **Reversible ADB probe & bloat-freeze toolkit** — Read-only probe ([monza_adb_probe.sh](scripts/monza_adb_probe.sh)) and safe tuning helper ([monza_adb_tune.sh](scripts/monza_adb_tune.sh)) with automatic OEM `HOME` backup/rollback, safe Accessibility & MediaListener append, protected core package allowlist, and one-click `freeze-bloat` / `unfreeze-bloat` for 4 verified preinstalled media apps (~58 MB RAM saved).
 
 ## Screenshots
 
-Captured on an Android Automotive OS emulator configured to match the 2024 Chevrolet Monza's `1920 × 720` (`213 dpi`, `3 GB RAM`) widescreen cockpit profile:
+Captured on a **real 2024 Chevrolet Monza (`1920 × 720 @ 160 dpi`)** and an AAOS emulator matching the same `1920 × 720 @ 160 dpi` (`3 GB RAM`) cockpit profile:
 
-| CarPlay Dual-Pane Cockpit (English) | Live Driving Mode & Gear HUD (`D · 59 km/h`) |
+| CarPlay Dual-Pane Cockpit & Floating Back Dot (English) | Real 2024 Monza Head Unit Live Capture (`160 dpi` + OEM Dock) |
 | :---: | :---: |
-| ![Cockpit Dashboard](docs/images/screenshot_dashboard.webp) | ![Driving Gear HUD](docs/images/screenshot_gear_hud.webp) |
+| ![Cockpit Dashboard](docs/images/screenshot_dashboard.webp) | ![Real 2024 Monza Live Capture](docs/images/screenshot_real_monza.webp) |
 | **On-Device VHAL Probe & Dual-Screen Settings** | **Custom Adaptive App Icon in AAOS Drawer** |
 | ![Diagnostics & Settings](docs/images/screenshot_diagnostics.webp) | ![Custom App Icon](docs/images/screenshot_app_drawer.webp) |
 
@@ -92,38 +91,41 @@ Captured on an Android Automotive OS emulator configured to match the 2024 Chevr
 ```mermaid
 graph TB
     UI[Cockpit UI Layer<br/>MainActivity · AppPageAdapter · DiagnosticsActivity]
-    STATE[State, Cache & Prefs<br/>AppListViewModel · AppPaginationHelper · AppIconCache · LauncherPrefs]
-    CAR[Vehicle & Diagnostics<br/>CarVehicleController · GearMapper · MonzaDiagnosticsCollector · BrightnessHelper]
+    MEDIA[Media & Global Services<br/>MediaCockpitController · CockpitMediaListenerService · FloatingBackAccessibilityService]
+    STATE[State, Cache & Prefs<br/>AppListViewModel · AppPaginationHelper · CockpitShortcutResolver · AppIconCache · LauncherPrefs]
+    DIAG[Vehicle Probe & Utilities<br/>CarVehicleController · MonzaDiagnosticsCollector · BrightnessHelper · LocaleHelper]
     SYS[2024 Monza AAOS & ADB Toolkit<br/>eemc21ap1_64_car API 29 · CarService/VHAL · monza_adb_probe.sh · monza_adb_tune.sh]
 
     UI -->|StateFlow & Intents| STATE
-    UI -->|Telemetry & Probe| CAR
+    UI -->|Media Controls & Back Dot| MEDIA
+    UI -->|Probe & Brightness| DIAG
     STATE -->|PackageManager & SharedPrefs| SYS
-    CAR -->|android.car & System Services| SYS
+    MEDIA -->|MediaSession & Accessibility| SYS
+    DIAG -->|android.car & System Services| SYS
 ```
 
-- **Cockpit UI Layer** (`ui/`, `base/`): Extends `BaseBindingActivity<VB>` with strict `initView() → initObserver() → initData()` lifecycle ordering and transparent edge-to-edge bars preserving `WindowInsets`.
-- **State, Cache & Prefs** (`vm/`, `data/`, `utils/`): Scans launchable apps on `Dispatchers.IO` under `Mutex.withLock`, downsamples icons into the bounded `4 MB` LRU cache, and persists dock margin, grid columns, pinned slots, and hidden packages.
-- **Vehicle & Diagnostics** (`car/`, `diagnostics/`): Safely subscribes to standard `VehiclePropertyIds` while exposing full `CarPropertyManager.getPropertyList()` enumeration (standard + vendor `0x20000000` properties) for stage-by-stage vehicle integration.
-- **Documentation**: See [docs/MONZA_2024_HARDWARE_PROFILE.md](docs/MONZA_2024_HARDWARE_PROFILE.md), [docs/MONZA_2024_ADAPTATION_GUIDE.md](docs/MONZA_2024_ADAPTATION_GUIDE.md), and [AGENTS.md](AGENTS.md).
+- **Cockpit UI Layer** (`ui/`, `base/`): Extends `BaseBindingActivity<VB>` with strict `initView() → initObserver() → initData()` ordering, `values-h600dp/dimens.xml` real-car sizing, and transparent bars preserving `WindowInsets`.
+- **Media & Global Services** (`media/`, `service/`): Dual-channel music control (`MediaSessionManager` with `AudioManager` media-key fallback) and edge-snapping `FloatingBackAccessibilityService`.
+- **State, Cache & Prefs** (`vm/`, `data/`, `utils/`): Scans launchable apps on `Dispatchers.IO` under `Mutex.withLock`, downsamples icons into the `4 MB` LRU cache, smart-resolves Amap / CarPlay / music apps, and persists user preferences and in-app language.
+- **Documentation**: See [docs/MONZA_2024_HARDWARE_PROFILE.md](docs/MONZA_2024_HARDWARE_PROFILE.md), [docs/MONZA_2024_ADAPTATION_GUIDE.md](docs/MONZA_2024_ADAPTATION_GUIDE.md), [docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md](docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md), [docs/MONZA_2024_APPS_AND_TOOLS.md](docs/MONZA_2024_APPS_AND_TOOLS.md), and [AGENTS.md](AGENTS.md).
 
 ## Requirements
 
 | Item | Requirement |
 | --- | --- |
-| Target vehicle head unit | 2024 Chevrolet Monza (`eemc21ap1_64_car`, Android 10 / API 29, ARM64, 3.0 GB RAM) |
+| Target vehicle head unit | 2024 Chevrolet Monza (`eemc21ap1_64_car`, Android 10 / API 29, ARM64, 3.0 GB RAM, `1920 × 720 @ 160 dpi`) |
 | Android SDK compatibility | `minSdk = 28`, `compileSdk = 33`, `targetSdk = 33`, `useLibrary("android.car")` |
 | Build toolchain | JDK 17, Gradle Wrapper `8.0`, Android Gradle Plugin `8.0.2`, Kotlin `1.8.0` |
-| Host debugging tools | `adb` (`Android platform-tools`) for WiFi ADB / USB ADB installation and probing |
+| Host debugging tools | `adb` (`Android platform-tools`) for WiFi ADB installation, authorization, and probing |
 
 ## Installation
 
 ### Option 1: Install the prebuilt release
 
 Download the latest release APK from
-[GitHub Releases](https://github.com/xinpengfei520/MyChevrolet/releases/latest) (note: prebuilt tags reflect their release snapshot; build from source below to test the newest Phase 1 dual-screen launcher and diagnostics suite).
+[GitHub Releases](https://github.com/xinpengfei520/MyChevrolet/releases/latest) (note: prebuilt tags reflect their release snapshot; build from source below to get the latest real-car calibrated UI, media card, and floating Back button).
 
-Install over WiFi ADB or USB ADB:
+Install over WiFi ADB:
 
 ```bash
 adb install -r automotive-release.apk
@@ -149,24 +151,29 @@ cd MyChevrolet
 
 ## Quick start
 
-Follow the full in-car walkthrough in [docs/MONZA_2024_ADAPTATION_GUIDE.md](docs/MONZA_2024_ADAPTATION_GUIDE.md):
+Follow the full real-car walkthrough in [docs/MONZA_2024_ADAPTATION_GUIDE.md](docs/MONZA_2024_ADAPTATION_GUIDE.md) and [docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md](docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md):
 
-1. Open the head unit dialer, enter `*#111#*`, and press **Call** to open the Monza engineering menu.
-2. Connect your laptop and head unit to the same mobile hotspot and enable **`WIFI ADB`** (or switch **`ADB模式切换`** for USB ADB).
-3. Install, grant safe brightness permissions, and run the read-only probe from your host machine:
+1. Open the head unit dialer, enter `*#111#*`, and press **Call** → tap **`WIFI ADB`** (the unit reboots once).
+2. Re-enter `*#111#*` → **Native Settings** → enable **Developer Options** (tap Build Number 8×) → enable **Simulate secondary displays → 480P (secure)** so the RSA prompt can be triggered cleanly.
+3. Connect your laptop and head unit to the same mobile hotspot, run `adb connect <HEAD_UNIT_IP>:5555`, and **two-finger pinch-zoom** the 480P overlay window on the head unit to surface the "Allow USB debugging?" dialog.
+4. Install, safely grant permissions/services, and optionally freeze the 4 preinstalled media apps:
 
 ```bash
 # 1. Install the freshly built APK
 ./scripts/monza_adb_tune.sh -s <HEAD_UNIT_IP>:5555 install
 
-# 2. Grant WRITE_SETTINGS and check Car API permissions
+# 2. Safely grant brightness, overlay, floating Back Accessibility & MediaListener (appends without overwriting OEM services)
+#    Note: do NOT run `am force-stop` after `grant`, or Android 10 will unregister the AccessibilityService
 ./scripts/monza_adb_tune.sh -s <HEAD_UNIT_IP>:5555 grant
 
-# 3. Collect read-only hardware, display, RAM, and VHAL diagnostics (saved to diagnostics_output/)
+# 3. Optional: one-click reversible freeze of 4 verified preinstalled media/karaoke apps (~58 MB RAM saved)
+./scripts/monza_adb_tune.sh -s <HEAD_UNIT_IP>:5555 freeze-bloat
+
+# 4. Collect read-only hardware, display, RAM, and VHAL diagnostics (saved to diagnostics_output/)
 ./scripts/monza_adb_probe.sh <HEAD_UNIT_IP>:5555
 ```
 
-4. Once verified on screen, optionally set `MyChevrolet` as the default `HOME` launcher (your stock launcher is automatically backed up so you can revert in one command):
+5. Once verified on screen, optionally set `MyChevrolet` as the default `HOME` launcher (your stock launcher is automatically backed up so you can revert in one command):
 
 ```bash
 # Set as default HOME launcher
@@ -180,10 +187,14 @@ Follow the full in-car walkthrough in [docs/MONZA_2024_ADAPTATION_GUIDE.md](docs
 
 ### Launcher interactions
 
-- **Left dashboard**: View time/date, live gear and speed telemetry, and available RAM. Tap the **Gear card** to cycle demo gear shift HUD overlays (`P → R → N → D`); tap the **telemetry/RAM panel** or top-right **Diagnostics & Settings** button to open `DiagnosticsActivity`.
-- **Brightness slider**: Adjusts brightness across the Monza's native `10–255` range (writes system brightness once `WRITE_SETTINGS` is granted, with instant window-level fallback).
-- **Paginated app deck**: Swipe left/right or tap **Previous / Next** buttons for safer operation on bumpy roads. **Long-press** any app icon to pin/unpin it in the left 4-slot quick dock, open native App Info, or hide it from the grid.
-- **Diagnostics & Settings (`DiagnosticsActivity`)**: Fine-tune left OEM dock safe padding (`0–160 dp`), switch between `4×2` and `5×2` grids, restore hidden apps, inspect live VHAL/Display/RAM probe output, or export `monza_probe_report.txt`.
+- **Left cockpit column**:
+  - **Single-row date & clock** at the top.
+  - **CarPlay media card**: Shows active song title, artist, and album artwork when notification listener access is enabled; tap **Previous / Play-Pause / Next** to control Kuwo, Bluetooth music, or other players, or tap the card header to open your music app.
+  - **Dual hero shortcut tiles**: Smart-matched to **Amap Auto** (Navigation) and **Apple CarPlay / HiCar / CarLife / Phone**; **long-press** either tile to bind any installed app.
+  - **Chunky brightness slider**: Adjusts brightness across the Monza's native `10–255` range with large `-` / `+` buttons and draggable thumb (`WRITE_SETTINGS` with window-level fallback).
+- **Right paginated app deck**: Swipe left/right across large **`4×2`** app pages with a centered gold capsule page indicator at the bottom (optional `5×2` mode). **Long-press** any app icon to open native App Info or hide it from the grid.
+- **Global floating Back dot**: Drag to either side of the screen (position persists across reboots) and tap once to trigger system Back from any screen or third-party app.
+- **Diagnostics & Settings (`DiagnosticsActivity`)**: Switch app language (`System` / `English` / `简体中文` / `日本語` / `한국어`), adjust left OEM dock safe padding (`0–160 dp`), toggle `4×2` / `5×2`, toggle the floating Back dot, grant live song title access, restore hidden apps, and copy or export `monza_probe_report.txt`.
 
 ### ADB toolkit reference
 
@@ -191,9 +202,11 @@ Follow the full in-car walkthrough in [docs/MONZA_2024_ADAPTATION_GUIDE.md](docs
 | --- | --- |
 | `./scripts/monza_adb_probe.sh [IP:5555]` | Read-only collection of `getprop`, `wm size`/`density`, `dumpsys display`/windows, `meminfo`, `HOME` candidates, `car_service`, and exported app probe report into gitignored `diagnostics_output/`. |
 | `./scripts/monza_adb_tune.sh [-s IP:5555] install [apk]` | Installs the Debug/Release APK (`adb install -r -d`). |
-| `./scripts/monza_adb_tune.sh [-s IP:5555] grant` | Grants `WRITE_SETTINGS` via `appops` and checks runtime Car API permission availability. |
+| `./scripts/monza_adb_tune.sh [-s IP:5555] grant` | Grants `WRITE_SETTINGS` & `SYSTEM_ALERT_WINDOW`, safely appends `FloatingBackAccessibilityService` and `CockpitMediaListenerService` (preserving OEM `AppWatcherService`), and checks Car API permissions. |
 | `./scripts/monza_adb_tune.sh [-s IP:5555] set-home` | Records current factory `HOME` activity and switches default launcher to `MyChevrolet`. |
 | `./scripts/monza_adb_tune.sh [-s IP:5555] restore-home` | Restores the backed-up factory `HOME` launcher. |
+| `./scripts/monza_adb_tune.sh [-s IP:5555] freeze-bloat` | One-click reversible disable (`pm disable-user --user 0`) of 4 verified preinstalled media/karaoke apps: Kuwo (`cn.kuwo.kwmusiccar`), Youku (`com.youku.car`), Changba (`com.changba.sd`), and PureMic (`com.loostone.puremic`). Does not affect Bluetooth audio, FM radio, CarPlay, Amap, or reverse camera. |
+| `./scripts/monza_adb_tune.sh [-s IP:5555] unfreeze-bloat` | One-click restore (`pm enable`) of all 4 preinstalled apps above. |
 | `./scripts/monza_adb_tune.sh [-s IP:5555] freeze <pkg>` | Reversible `pm disable-user --user 0 <pkg>` with built-in protection refusing core system/SystemUI/Car/Phone packages. |
 | `./scripts/monza_adb_tune.sh [-s IP:5555] unfreeze <pkg>` | Re-enables a previously disabled package (`pm enable <pkg>`). |
 | `./scripts/monza_adb_tune.sh [-s IP:5555] status` | Prints active default `HOME`, disabled packages, free RAM, and `MyChevrolet` PSS memory usage. |
@@ -207,27 +220,31 @@ MyChevrolet/
 │   ├── automotive.jks                           # Fixed signing keystore for in-place head unit updates
 │   └── src/
 │       ├── main/
-│       │   ├── AndroidManifest.xml              # HOME launcher intent-filter, Car & queries declarations
+│       │   ├── AndroidManifest.xml              # HOME launcher, distractionOptimized, Accessibility & MediaListener
 │       │   ├── java/com/vance/xin/my/chevrolet/
 │       │   │   ├── App.kt                       # Global Application & onTrimMemory icon eviction
 │       │   │   ├── base/BaseBindingActivity.kt  # Reflective ViewBinding base & Insets setup
-│       │   │   ├── car/                         # VehicleState, GearMapper, CarVehicleController
-│       │   │   ├── data/LauncherPrefs.kt        # Dock margin, grid columns, pinned/hidden prefs
+│       │   │   ├── car/                         # VehicleState, GearMapper, CarVehicleController (VHAL + RVC broadcast)
+│       │   │   ├── data/LauncherPrefs.kt        # Language, dock margin, grid cols, floating Back, custom tiles, hidden apps
 │       │   │   ├── diagnostics/                 # MonzaDiagnosticsCollector
 │       │   │   ├── entity/AppInfoEntity.kt      # Lightweight app metadata model
 │       │   │   ├── ext/ViewExt.kt               # Visibility & throttled click extensions
+│       │   │   ├── media/MediaCockpitController.kt # Dual-channel MediaSession + AudioManager media key controller
+│       │   │   ├── service/                     # FloatingBackAccessibilityService, CockpitMediaListenerService
 │       │   │   ├── ui/                          # MainActivity, AppPageAdapter, DiagnosticsActivity
-│       │   │   ├── utils/                       # AppIconCache, BrightnessHelper, LogUtils, ViewBindingUtil
-│       │   │   └── vm/                          # AppListViewModel, AppPaginationHelper
-│       │   └── res/                             # Zero-bitmap XML cockpit drawables & landscape layouts
-│       └── test/                                # JVM unit tests (GearMapperTest, AppPaginationHelperTest)
+│       │   │   ├── utils/                       # AppIconCache, BrightnessHelper, LocaleHelper, LogUtils, ViewBindingUtil
+│       │   │   └── vm/                          # AppListViewModel, AppPaginationHelper, CockpitShortcutResolver
+│       │   └── res/                             # Zero-bitmap XML drawables, values-h600dp real-car dimens, 4-language strings
+│       └── test/                                # JVM unit tests (GearMapperTest, AppPaginationHelperTest, CockpitShortcutResolverTest)
 ├── docs/
-│   ├── MONZA_2024_HARDWARE_PROFILE.md           # Sanitized 2024 Monza real hardware & firmware profile
-│   ├── MONZA_2024_ADAPTATION_GUIDE.md           # Step-by-step in-car installation & probing guide
-│   └── images/architecture.webp                 # Top-level architecture visual
+│   ├── MONZA_2024_HARDWARE_PROFILE.md           # Verified 2024 Monza real hardware, display & firmware profile
+│   ├── MONZA_2024_ADAPTATION_GUIDE.md           # Step-by-step in-car installation, probing & bloat-freeze guide
+│   ├── MONZA_2024_REAL_CAR_DEBUG_NOTES.md       # Real-car debugging notes, ADB unlock trick & DNS fix
+│   ├── MONZA_2024_APPS_AND_TOOLS.md             # Verified landscape automotive apps & ADB tools download directory
+│   └── images/                                  # Architecture diagram & refreshed 160 dpi cockpit screenshots
 ├── scripts/
 │   ├── monza_adb_probe.sh                       # Read-only head unit diagnostic dumper
-│   └── monza_adb_tune.sh                        # Reversible ADB install, HOME switch, and tuning script
+│   └── monza_adb_tune.sh                        # Reversible ADB install, grant, HOME switch & freeze-bloat script
 ├── .github/workflows/android.yml                # Tag-triggered (v*) Release APK GitHub Actions CI
 ├── AGENTS.md                                    # Single source of truth for AI coding agents
 └── CLAUDE.md                                    # Imports @AGENTS.md
@@ -237,25 +254,25 @@ MyChevrolet/
 
 | Area | Status |
 | --- | --- |
-| Android 10 (API 29) AAOS | Primary target (`eemc21ap1_64_car`); all API 30+/33+ calls are guarded for API 29 compatibility. |
-| 3.0 GB RAM constraint | Stock Monza firmware leaves ~800 MB free. Keep launcher lightweight and avoid heavy resident widgets or bitmaps. |
-| Vehicle telemetry (`CAR_POWERTRAIN` / `CAR_SPEED`) | On some AAOS builds these permissions are `signature\|privileged`, or OEMs route gear/door/HVAC signals over proprietary MCU services. Run `DiagnosticsActivity` and `monza_adb_probe.sh` on-device to verify available channels. |
-| OEM sideloading & 4G network policies | Factory telematics 4G SIM whitelists and firmware-level sideload blocks are enforced by the OEM/carrier. For heavy online media or navigation, pair this launcher with the Monza's built-in Apple CarPlay, Baidu CarLife, or Huawei HiCar. |
+| Android 10 (API 29) AAOS | Primary target (`eemc21ap1_64_car`, real-car verified at `1920 × 720 @ 160 dpi`); all API 30+/33+ calls are guarded for API 29. |
+| 3.0 GB RAM constraint | Stock Monza firmware leaves ~800–1180 MB free. Keep launcher lightweight, avoid large bitmaps, and optionally run `freeze-bloat` (~58 MB saved). |
+| Dual-screen cluster & VHAL | Real-car verified: the left instrument cluster runs on an independent MCU/RTOS domain (Android exposes only `Display#0`), and standard AAOS gear/speed VHAL properties are `Toy Vehicle` stubs while real MCU signals live under privileged `0x2870xxxx`. The home screen therefore focuses on Media + Navigation/CarPlay instead of mock gear/speed. |
+| Mobile hotspot DNS lockup | On iPhone personal hotspots, Android 10 `dnsresolver` can trip over link-local IPv6 DNS (`fe80::...`) and cause `UnknownHostException` in third-party apps. Fix permanently with native Private DNS (`dns.alidns.com`); see [MONZA_2024_REAL_CAR_DEBUG_NOTES.md](docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md). |
 | Signing keystore (`automotive/automotive.jks`) | Fixed signing key shared across debug/release builds so APKs can upgrade in place on the head unit—do not regenerate it. |
 | ProGuard / R8 minification | Currently disabled (`isMinifyEnabled = false`). Enabling it later requires ViewBinding keep rules for `BaseBindingActivity` and `ViewBindingUtil`. |
 
 ## FAQ
 
 <details>
-<summary><b>How do I open the engineering menu on a 2024 Chevrolet Monza?</b></summary>
+<summary><b>How do I trigger the "Allow USB debugging?" dialog on a 2023–2025 Chevrolet Monza?</b></summary>
 
-Open the factory phone dialer on the head unit, dial `*#111#*`, and press the call button. From there you can toggle `WIFI ADB`, `ADB模式切换`, native Android Settings, and Factory Settings.
+Dial `*#111#*` → tap **`WIFI ADB`** (wait for reboot) → dial `*#111#*` → **Native Settings** → enable Developer Options → turn on **Simulate secondary displays → 480P (secure)**. Connect to the same phone hotspot, run `adb connect <HEAD_UNIT_IP>:5555`, then **pinch-zoom the 480P overlay window** on the car screen to force SystemUI to display the RSA authorization prompt. Full walkthrough: [MONZA_2024_REAL_CAR_DEBUG_NOTES.md](docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md).
 </details>
 
 <details>
-<summary><b>How do I revert to the original Chevrolet launcher if something looks off?</b></summary>
+<summary><b>How do I revert to the original Chevrolet launcher or unfreeze preinstalled apps?</b></summary>
 
-Run `./scripts/monza_adb_tune.sh -s <HEAD_UNIT_IP>:5555 restore-home` to immediately restore the backed-up factory `HOME` activity. You can also open **Diagnostics & Settings → Open System Default Launcher Settings (HOME)** directly on the head unit.
+Run `./scripts/monza_adb_tune.sh -s <HEAD_UNIT_IP>:5555 restore-home` to restore the factory `HOME` launcher, and `./scripts/monza_adb_tune.sh -s <HEAD_UNIT_IP>:5555 unfreeze-bloat` to re-enable Kuwo, Youku, Changba, and PureMic immediately.
 </details>
 
 <details>
@@ -265,21 +282,26 @@ Open **Diagnostics & Settings** from the top-right button on the home screen and
 </details>
 
 <details>
-<summary><b>Why does the gear or speed indicator show "--" when running on a standard Android emulator?</b></summary>
+<summary><b>Why do third-party apps show "network error" when connected to an iPhone hotspot?</b></summary>
 
-Standard non-Automotive emulators do not expose `android.car` `CarService` or VHAL properties. `CarVehicleController` safely isolates the error instead of crashing—tap the **Gear card** on the left dashboard to preview the `P / R / N / D` shift HUD overlay.
+The Monza does not block Wi-Fi access for third-party apps—iPhone hotspots advertise an IPv6 link-local DNS (`fe80::...`) that breaks Android 10 `dnsresolver`. Enabling native Private DNS resolves it cleanly on both 4G and Wi-Fi hotspots:
+
+```bash
+adb -s <HEAD_UNIT_IP>:5555 shell settings put global private_dns_mode hostname
+adb -s <HEAD_UNIT_IP>:5555 shell settings put global private_dns_specifier dns.alidns.com
+```
 </details>
 
 ## Roadmap
 
-- [x] Dual-pane CarPlay-style landscape launcher with paginated app deck (`4×2` / `5×2`), pinned quick slots, and hide/restore support
-- [x] 3.0 GB RAM optimization (zero-bitmap XML cockpit UI + bounded `4 MB` LRU icon cache)
-- [x] Defensive `CarPropertyManager` telemetry wrapper, brightness slider (`10–255`), and on-device `DiagnosticsActivity` VHAL/display probe
-- [x] Full 4-language in-app localization (`English`, `简体中文`, `日本語`, `한국어`), `distractionOptimized` driving support, and custom adaptive cockpit icon
-- [x] Reversible ADB probe and tuning scripts (`monza_adb_probe.sh` / `monza_adb_tune.sh`)
-- [ ] Real-vehicle calibration of exact screen resolution, DPI, and OEM left dock width from `monza_adb_probe.sh` output
-- [ ] Second-stage vehicle signal binding (door, HVAC, seat heating, lighting) based on verified VHAL / OEM MCU probe results
-- [ ] Optional media playback control card (`MediaSessionManager`) and verified safe RAM optimization presets
+- [x] Real-car calibration for 2024 Monza (`1920 × 720 @ 160 dpi`, `164 px` left OEM dock, `60 px` status bar, `values-h600dp` large-touch sizing)
+- [x] CarPlay-style dual-pane cockpit with dual-channel media control card (`MediaSessionManager` + `AudioManager` fallback), customizable Amap/CarPlay hero tiles, chunky `10–255` brightness slider, and `4×2` / `5×2` paginated app deck
+- [x] Built-in `78dp` global draggable floating Back button (`FloatingBackAccessibilityService`) safely coexisting with stock `AppWatcherService`
+- [x] 3.0 GB RAM optimization (zero-bitmap XML UI + `4 MB` LRU icon cache + verified 4-app `freeze-bloat` / `unfreeze-bloat` preset)
+- [x] Full 4-language in-app switcher (`English`, `简体中文`, `日本語`, `한국어`), `distractionOptimized` driving support, custom cockpit icon, and `DiagnosticsActivity` probe
+- [x] Real-car debugging playbook, iPhone hotspot DNS fix, and verified automotive apps download directory
+- [ ] Optional drag-to-reorder app deck and custom wallpaper accent themes within the 3.0 GB RAM budget
+- [ ] Automatic day/night cockpit palette switching synchronized with head unit brightness or sunset schedule
 
 ## Contributing
 
