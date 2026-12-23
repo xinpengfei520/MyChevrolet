@@ -33,6 +33,8 @@
      ```
 
 ### 社区常见工具生态参考（按需）
+> 经过可用性核验的车机横屏应用、GitHub 官方 Releases 与调试工具完整下载清单，见独立文档：[MONZA_2024_APPS_AND_TOOLS.md](./MONZA_2024_APPS_AND_TOOLS.md)。
+
 车友社区常配合 ADB 使用的工具包括：
 - **悬浮返回**：简悬浮 Pro（需配合权限狗 + MacroDroid 授权）——**本项目 `MyChevrolet` 已原生内置 78dp 全局侧边可拖动悬浮返回圆点**，通过 `./scripts/monza_adb_tune.sh grant` 一键安全启用，无需再叠装多款第三方工具。
 - **高级权限与调优**：Shizuku（`adb shell sh /storage/emulated/0/Android/data/moe.shizuku.privileged.api/start.sh`）、MacroDroid（`WRITE_SECURE_SETTINGS`）、权限狗、系统界面调节器、Wavelet（开启传统模式调音与低音增强）。

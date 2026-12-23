@@ -11,7 +11,7 @@
   - **车型与屏幕**：双 10.25 英寸宽屏双联屏（左全彩液晶仪表为独立 MCU/RTOS 域，安卓侧仅暴露右中控 `Display#0`：`1920×720 px @ 160 dpi`，`density = 1.0`），左侧常驻原厂 5 图标垂直 Dock 栏（精确 **`164 px`**）、顶部常驻状态栏（精确 **`60 px`**），App 可用视口 **`1756×660 dp`**。
   - **系统环境**：机型代号 `eemc21ap1_64_car`，**Android 10（API 29）**，64 位 ARM64，Linux 内核 `4.14.141+`，版本号 `QP1A.190711.020 test-keys`（JSBD + Ecarx + MediaTek 方案）。
   - **硬件约束**：联发科 MTK 8 核（6×1.7GHz + 2 大核，PMIC `MT6358`）；**总 RAM 仅 3.0 GB（可用约 800–1180 MB），`/data` 可用约 8.9 GB**。因此本应用必须严控内存与位图占用（`AppIconCache` 4MB LRU 上限，封面图降采样 `<= 160px`）。
-  - **工程模式与实车调试**：车机拨号盘输入 `*#111#*` 按拨号键进入工程模式（含 `WIFI ADB`、`原生设置入口` 等）；WiFi ADB 授权弹窗可通过开发者选项开启「模拟辅助显示 480P」并双指缩放小窗触发；完整硬件基线与踩坑手册见 `docs/MONZA_2024_HARDWARE_PROFILE.md`、`docs/MONZA_2024_ADAPTATION_GUIDE.md`、`docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md`。
+  - **工程模式与实车调试**：车机拨号盘输入 `*#111#*` 按拨号键进入工程模式（含 `WIFI ADB`、`原生设置入口` 等）；WiFi ADB 授权弹窗可通过开发者选项开启「模拟辅助显示 480P」并双指缩放小窗触发；完整硬件基线、踩坑手册与核验软件下载清单见 `docs/MONZA_2024_HARDWARE_PROFILE.md`、`docs/MONZA_2024_ADAPTATION_GUIDE.md`、`docs/MONZA_2024_REAL_CAR_DEBUG_NOTES.md`、`docs/MONZA_2024_APPS_AND_TOOLS.md`。
 - **模块结构**：单应用模块 `:automotive`，包名 / `namespace` / `applicationId` 均为 `com.vance.xin.my.chevrolet`。
 
 ---
