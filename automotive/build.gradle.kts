@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.vance.xin.my.chevrolet"
-    compileSdk = 33
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.vance.xin.my.chevrolet"
