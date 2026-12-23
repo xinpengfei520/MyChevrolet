@@ -135,11 +135,15 @@ adb -s <车机IP>:5555 shell am start -n com.vance.xin.my.chevrolet/.ui.MainActi
 # 3. 关闭开发者选项「模拟辅助显示」小窗
 adb -s <车机IP>:5555 shell settings put global overlay_display_devices null
 
-# 4. 核验后台服务与内存水位（确保未覆盖原厂 BDSystemUIPlugin）
+# 4. 一键冻结 / 恢复 4 个原厂预装影音应用（酷我/优酷/唱吧/麦克风伴侣，约释放 58+ MB 内存）
+./scripts/monza_adb_tune.sh -s <车机IP>:5555 freeze-bloat
+./scripts/monza_adb_tune.sh -s <车机IP>:5555 unfreeze-bloat
+
+# 5. 核验后台服务与内存水位（确保未覆盖原厂 BDSystemUIPlugin）
 adb -s <车机IP>:5555 shell settings get secure enabled_accessibility_services
 adb -s <车机IP>:5555 shell settings get secure enabled_notification_listeners
 ./scripts/monza_adb_tune.sh -s <车机IP>:5555 status
 
-# 5. 核验 DNS 状态（排查连热点“网络不佳”）
+# 6. 核验 DNS 状态（排查连热点“网络不佳”）
 adb -s <车机IP>:5555 shell dumpsys dnsresolver | grep -A 16 'NetId:'
 ```

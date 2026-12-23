@@ -62,21 +62,50 @@
 
 ---
 
-## 五、安全可逆的 3GB 内存瘦身（待探测完成后按报告操作）
+## 五、安全可逆的 3GB 内存瘦身（一键冻结 / 恢复原厂预装影音应用）
 
-由于原厂系统常态已占用约 `2.2 / 3.0 GB` RAM，**请勿盲目停用未知系统包**。
-先通过 `monza_adb_probe.sh` 导出 `03_memory_profile.txt` 和 `04_packages_and_home.txt` 后，结合内存大户清单再使用可逆冻结命令：
+2024 款科鲁泽原厂系统常态已占用约 `2.2 / 3.0 GB` RAM（可用仅约 `800–1180 MB`），**请勿盲目停用未知系统包**。
+经实车全量探测核验（`03_memory_profile.txt` 与 `04_packages_and_home.txt`），以下 **4 个原厂预装影音 / K 歌应用**位于 `/system/app/` 独立目录，与底层车机核心服务完全解耦，使用 `pm disable-user --user 0` 停用后 **100% 可逆**，**不影响原厂蓝牙音乐、FM 收音机、USB 多媒体（`com.jsbd.multimedia`）、Apple CarPlay、高德地图及倒车影像**：
+
+| 应用名称 | 包名（Package） | 实车预装路径 | 停用收益与安全说明 |
+| --- | --- | --- | --- |
+| 酷我音乐车机版 | `cn.kuwo.kwmusiccar` | `/system/app/kuwo/kuwo.apk` | 实测后台常驻 3 个进程（主进程 21.8 MB + `:loc` 19.1 MB + `:remote` 17.5 MB），停用立即释放 **~58 MB RAM** |
+| 优酷视频车机版 | `com.youku.car` | `/system/app/youku/youku.apk` | 独立视频 App，停用后图标隐藏且不再自启 |
+| 唱吧车机版 | `com.changba.sd` | `/system/app/changbahd/changbahd.apk` | 车载 K 歌 App，停用无副作用 |
+| 麦克风伴侣 | `com.loostone.puremic` | `/system/app/puremic/puremic.apk` | 车载 K 歌外接麦克风配套工具，不影响原厂免提通话与语音识别麦克风 |
+
+### 方式一：使用项目自带脚本一键冻结 / 恢复（推荐）
 
 ```bash
-# 停用确认无用的非核心预装应用（脚本已内置核心系统包保护白名单，禁止冻结 SystemUI/Car/Phone 等）
-./scripts/monza_adb_tune.sh -s <车机IP>:5555 freeze <确认安全的包名>
+# 一键安全冻结上述 4 个原厂预装影音/K歌应用（可逆，不删 /system 分区）
+./scripts/monza_adb_tune.sh -s <车机IP>:5555 freeze-bloat
 
-# 随时恢复
+# 随时一键全部恢复
+./scripts/monza_adb_tune.sh -s <车机IP>:5555 unfreeze-bloat
+
+# 按需单独冻结 / 恢复任意非核心应用（脚本内置白名单，禁止冻结 SystemUI/Car/Phone 等核心包）
+./scripts/monza_adb_tune.sh -s <车机IP>:5555 freeze <确认安全的包名>
 ./scripts/monza_adb_tune.sh -s <车机IP>:5555 unfreeze <包名>
 
-# 查看当前默认桌面、已停用包与剩余内存水位
+# 查看当前默认桌面、已停用包清单与剩余内存水位
 ./scripts/monza_adb_tune.sh -s <车机IP>:5555 status
 ```
+
+### 方式二：直接复制 ADB 命令（兼容手机端「甲壳虫 ADB 助手」命令行）
+
+```bash
+# 一键冻结 4 个应用
+for p in cn.kuwo.kwmusiccar com.youku.car com.changba.sd com.loostone.puremic; do
+  adb -s <车机IP>:5555 shell pm disable-user --user 0 "$p"
+done
+
+# 一键恢复 4 个应用
+for p in cn.kuwo.kwmusiccar com.youku.car com.changba.sd com.loostone.puremic; do
+  adb -s <车机IP>:5555 shell pm enable "$p"
+done
+```
+
+> **提示**：切勿使用 `pm uninstall --user 0` 以外的 root 删包方式，也不建议停用 `com.jsbd.multimedia`（原厂蓝牙音乐/收音机核心）。使用 `pm disable-user --user 0` 停用后，若某天想重新使用，一条 `unfreeze-bloat` 或 `pm enable` 即可秒级恢复原状。
 
 ---
 

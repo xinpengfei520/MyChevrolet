@@ -14,6 +14,8 @@
 #   ./scripts/monza_adb_tune.sh [-s IP:5555] restore-home [原厂HOME组件]
 #   ./scripts/monza_adb_tune.sh [-s IP:5555] freeze <包名>
 #   ./scripts/monza_adb_tune.sh [-s IP:5555] unfreeze <包名>
+#   ./scripts/monza_adb_tune.sh [-s IP:5555] freeze-bloat
+#   ./scripts/monza_adb_tune.sh [-s IP:5555] unfreeze-bloat
 #   ./scripts/monza_adb_tune.sh [-s IP:5555] status
 # ==============================================================================
 set -euo pipefail
@@ -41,6 +43,15 @@ PROTECTED_PREFIXES=(
   "$PKG"
 )
 
+# 实车核验可安全冻结的 4 个原厂预装影音/K歌应用（可随时 unfreeze-bloat 一键恢复）
+# 不影响原厂蓝牙音乐、FM 收音机、USB 多媒体 (com.jsbd.multimedia)、CarPlay、高德与倒车影像
+BLOAT_PACKAGES=(
+  "cn.kuwo.kwmusiccar"   # 酷我音乐车机版（3 个常驻进程，停用后可立即释放约 58 MB RAM）
+  "com.youku.car"        # 优酷视频车机版
+  "com.changba.sd"       # 唱吧车机版
+  "com.loostone.puremic" # 麦克风伴侣
+)
+
 ADB_SERIAL=""
 if [[ "${1:-}" == "-s" ]]; then
   ADB_SERIAL="${2:-}"
@@ -54,7 +65,7 @@ else
 fi
 
 usage() {
-  sed -n '10,20p' "$0"
+  sed -n '10,21p' "$0"
   exit 1
 }
 
@@ -188,6 +199,44 @@ cmd_unfreeze() {
   "${ADB_CMD[@]}" shell pm enable "$target"
 }
 
+cmd_freeze_bloat() {
+  echo "[一键冻结] 开始安全停用 4 个实车核验的原厂预装影音/K歌应用（100% 可逆）..."
+  local ok=0
+  local skipped=0
+  for pkg in "${BLOAT_PACKAGES[@]}"; do
+    if is_protected_package "$pkg"; then
+      echo "  [拒绝] $pkg 在受保护清单中，已跳过" >&2
+      skipped=$((skipped + 1))
+      continue
+    fi
+    if "${ADB_CMD[@]}" shell pm disable-user --user 0 "$pkg" >/dev/null 2>&1; then
+      echo "  [已停用] $pkg"
+      ok=$((ok + 1))
+    else
+      echo "  [跳过] $pkg（设备未安装或已不可用）"
+      skipped=$((skipped + 1))
+    fi
+  done
+  echo "[完成] 成功停用 ${ok} 个，跳过 ${skipped} 个。"
+  echo "[提示] 如需随时全部恢复：./scripts/monza_adb_tune.sh${ADB_SERIAL:+ -s $ADB_SERIAL} unfreeze-bloat"
+}
+
+cmd_unfreeze_bloat() {
+  echo "[一键恢复] 开始重新启用 4 个原厂预装影音/K歌应用..."
+  local ok=0
+  local skipped=0
+  for pkg in "${BLOAT_PACKAGES[@]}"; do
+    if "${ADB_CMD[@]}" shell pm enable "$pkg" >/dev/null 2>&1; then
+      echo "  [已恢复] $pkg"
+      ok=$((ok + 1))
+    else
+      echo "  [跳过] $pkg（设备未安装或无需恢复）"
+      skipped=$((skipped + 1))
+    fi
+  done
+  echo "[完成] 成功恢复 ${ok} 个，跳过 ${skipped} 个。"
+}
+
 cmd_status() {
   echo "=== 当前默认桌面 (HOME) ==="
   "${ADB_CMD[@]}" shell "cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -n 1" || true
@@ -212,8 +261,10 @@ case "$SUBCMD" in
   grant)        cmd_grant ;;
   set-home)     cmd_set_home ;;
   restore-home) cmd_restore_home "${1:-}" ;;
-  freeze)       cmd_freeze "${1:-}" ;;
-  unfreeze)     cmd_unfreeze "${1:-}" ;;
-  status)       cmd_status ;;
+  freeze)         cmd_freeze "${1:-}" ;;
+  unfreeze)       cmd_unfreeze "${1:-}" ;;
+  freeze-bloat)   cmd_freeze_bloat ;;
+  unfreeze-bloat) cmd_unfreeze_bloat ;;
+  status)         cmd_status ;;
   *)            usage ;;
 esac

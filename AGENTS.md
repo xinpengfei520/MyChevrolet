@@ -60,7 +60,7 @@
 
 配套实机 ADB 脚本与指南（详见 `docs/MONZA_2024_ADAPTATION_GUIDE.md`）：
 - `scripts/monza_adb_probe.sh [IP:5555]`：纯只读实机探测，将分辨率/双屏 Display/Dock 窗口/3GB 内存大户/VHAL/原厂包名导出到 `diagnostics_output/`（已忽略提交）。
-- `scripts/monza_adb_tune.sh [-s IP:5555] <install|grant|set-home|restore-home|freeze|unfreeze|status>`：安全可逆调优脚本（切换默认桌面自动备份原厂桌面，冻结进程内置核心系统包保护白名单）。
+- `scripts/monza_adb_tune.sh [-s IP:5555] <install|grant|set-home|restore-home|freeze|unfreeze|freeze-bloat|unfreeze-bloat|status>`：安全可逆调优脚本（切换默认桌面自动备份原厂桌面，支持一键冻结/恢复酷我、优酷、唱吧、麦克风伴侣 4 个预装应用，且内置核心系统包保护白名单）。
 
 CI 与发布（`.github/workflows/android.yml`）：
 - 推送 `v*` 格式标签（如 `v1.0.2`）时自动在 `ubuntu-latest` + Temurin JDK 17 上执行 `./gradlew assembleRelease`，并将 Release APK 上传到 GitHub Release。
