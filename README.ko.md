@@ -4,12 +4,12 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어**
 
-[![Version](https://img.shields.io/badge/version-v1.0.1-blue.svg)](https://github.com/xinpengfei520/MyChevrolet/releases)
+[![Version](https://img.shields.io/badge/version-v1.0.2-blue.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/tag/v1.0.2)
 [![Platform](https://img.shields.io/badge/Platform-Android%20Automotive%2010%2B-3DDC84.svg)](https://github.com/xinpengfei520/MyChevrolet)
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.8.0-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
-[![Gradle](https://img.shields.io/badge/Gradle-8.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![Gradle](https://img.shields.io/badge/Gradle-9.6.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.0.1-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.0.2-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/network/members)
@@ -26,7 +26,7 @@
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MyChevrolet/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.0.1-success?style=for-the-badge" alt="MyChevrolet 다운로드" />
+    <img src="https://img.shields.io/badge/Download_v1.0.2-success?style=for-the-badge" alt="MyChevrolet v1.0.2 다운로드" />
   </a>
 </p>
 
@@ -114,15 +114,15 @@ graph TB
 | 항목 | 요구 사항 |
 | --- | --- |
 | 대상 차량 헤드유닛 | 2024년형 Chevrolet Monza (`eemc21ap1_64_car`, Android 10 / API 29, ARM64, 3.0 GB RAM, `1920 × 720 @ 160 dpi`) |
-| Android SDK 호환성 | `minSdk = 28`, `compileSdk = 33`, `targetSdk = 33`, `useLibrary("android.car")` |
-| 빌드 툴체인 | JDK 17, Gradle Wrapper `8.0`, Android Gradle Plugin `8.0.2`, Kotlin `1.8.0` |
+| Android SDK 호환성 | `minSdk = 28`, `compileSdk = 34`, `targetSdk = 33`, `useLibrary("android.car")` |
+| 빌드 툴체인 | JDK 17, Gradle Wrapper `9.6.0`, Android Gradle Plugin `9.5.3`, Kotlin `2.2.10` |
 | 호스트 디버깅 도구 | WiFi ADB 설치, 권한 부여 및 진단용 `adb` (`Android platform-tools`) |
 
 ## 설치
 
 ### 방법 1: 빌드된 버전 설치
 
-[GitHub Releases](https://github.com/xinpengfei520/MyChevrolet/releases/latest)에서 최신 릴리스 APK를 다운로드합니다(참고: 기존 릴리스 태그는 해당 시점의 스냅샷입니다. 최신 실차 보정 UI, 미디어 카드 및 플로팅 뒤로가기 버튼을 사용하려면 아래 소스 빌드를 이용하세요).
+[GitHub Releases (`v1.0.2`)](https://github.com/xinpengfei520/MyChevrolet/releases/tag/v1.0.2)에서 최신 릴리스 APK(`versionCode = 3`)를 다운로드하거나 직접 링크 [`automotive-release.apk`](https://github.com/xinpengfei520/MyChevrolet/releases/latest/download/automotive-release.apk)를 사용하세요.
 
 WiFi ADB로 설치합니다:
 
@@ -132,7 +132,7 @@ adb install -r automotive-release.apk
 
 ### 방법 2: 소스에서 빌드
 
-**JDK 17**과 **Android SDK(Platform 33)**(`JAVA_HOME`, `ANDROID_HOME` 또는 `local.properties`)가 설정되어 있어야 합니다:
+**JDK 17**과 **Android SDK(Platform 34)**(`JAVA_HOME`, `ANDROID_HOME` 또는 `local.properties`)가 설정되어 있어야 합니다:
 
 ```bash
 git clone https://github.com/xinpengfei520/MyChevrolet.git

@@ -4,12 +4,12 @@
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md)
 
-[![Version](https://img.shields.io/badge/version-v1.0.1-blue.svg)](https://github.com/xinpengfei520/MyChevrolet/releases)
+[![Version](https://img.shields.io/badge/version-v1.0.2-blue.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/tag/v1.0.2)
 [![Platform](https://img.shields.io/badge/Platform-Android%20Automotive%2010%2B-3DDC84.svg)](https://github.com/xinpengfei520/MyChevrolet)
-[![Kotlin](https://img.shields.io/badge/Kotlin-1.8.0-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
-[![Gradle](https://img.shields.io/badge/Gradle-8.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.2.10-7F52FF.svg)](https://github.com/xinpengfei520/MyChevrolet)
+[![Gradle](https://img.shields.io/badge/Gradle-9.6.0-02303A.svg)](https://github.com/xinpengfei520/MyChevrolet)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/Download-v1.0.1-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
+[![Download](https://img.shields.io/badge/Download-v1.0.2-success.svg)](https://github.com/xinpengfei520/MyChevrolet/releases/latest)
 
 [![GitHub stars](https://img.shields.io/github/stars/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/xinpengfei520/MyChevrolet.svg?style=social)](https://github.com/xinpengfei520/MyChevrolet/network/members)
@@ -26,7 +26,7 @@
 
 <p align="center">
   <a href="https://github.com/xinpengfei520/MyChevrolet/releases/latest">
-    <img src="https://img.shields.io/badge/Download_v1.0.1-success?style=for-the-badge" alt="下载 MyChevrolet" />
+    <img src="https://img.shields.io/badge/Download_v1.0.2-success?style=for-the-badge" alt="下载 MyChevrolet v1.0.2" />
   </a>
 </p>
 
@@ -114,15 +114,15 @@ graph TB
 | 项目 | 要求 |
 | --- | --- |
 | 目标实车车机 | 2024 款雪佛兰科鲁泽（`eemc21ap1_64_car`，Android 10 / API 29，ARM64，3.0 GB RAM，`1920 × 720 @ 160 dpi`） |
-| Android SDK 兼容 | `minSdk = 28`、`compileSdk = 33`、`targetSdk = 33`、`useLibrary("android.car")` |
-| 编译工具链 | JDK 17、Gradle Wrapper `8.0`、Android Gradle Plugin `8.0.2`、Kotlin `1.8.0` |
+| Android SDK 兼容 | `minSdk = 28`、`compileSdk = 34`、`targetSdk = 33`、`useLibrary("android.car")` |
+| 编译工具链 | JDK 17、Gradle Wrapper `9.6.0`、Android Gradle Plugin `9.5.3`、Kotlin `2.2.10` |
 | 主机调试工具 | `adb`（`Android platform-tools`），用于 WiFi ADB 安装、授权与实机探测 |
 
 ## 安装集成
 
 ### 方式一：安装预编译版本
 
-从 [GitHub Releases](https://github.com/xinpengfei520/MyChevrolet/releases/latest) 下载最新 Release APK（注：已发布标签对应对应时刻的发布快照；如需体验最新实车标定界面、媒体卡片与悬浮返回圆点，请使用下方源码构建方式）。
+从 [GitHub Releases (`v1.0.2`)](https://github.com/xinpengfei520/MyChevrolet/releases/tag/v1.0.2) 下载最新 Release APK（`versionCode = 3`），或直接使用直链下载：[`automotive-release.apk`](https://github.com/xinpengfei520/MyChevrolet/releases/latest/download/automotive-release.apk)。
 
 通过 WiFi ADB 安装：
 
@@ -132,7 +132,7 @@ adb install -r automotive-release.apk
 
 ### 方式二：从源码构建
 
-请先确保本机已配置 **JDK 17** 与 **Android SDK（Platform 33）**（通过 `JAVA_HOME`、`ANDROID_HOME` 或 `local.properties`）：
+请先确保本机已配置 **JDK 17** 与 **Android SDK（Platform 34）**（通过 `JAVA_HOME`、`ANDROID_HOME` 或 `local.properties`）：
 
 ```bash
 git clone https://github.com/xinpengfei520/MyChevrolet.git

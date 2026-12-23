@@ -20,11 +20,11 @@
 
 | 项 | 当前配置 | 来源 |
 |---|---|---|
-| Gradle Wrapper | `8.0` | `gradle/wrapper/gradle-wrapper.properties` |
-| Android Gradle Plugin | `8.0.2` | `build.gradle.kts` |
-| Kotlin | `1.8.0`（`kotlin.code.style=official`） | `build.gradle.kts`、`gradle.properties` |
+| Gradle Wrapper | `9.6.0` | `gradle/wrapper/gradle-wrapper.properties` |
+| Android Gradle Plugin | `9.5.3` | `build.gradle.kts` |
+| Kotlin | `2.2.10`（`kotlin.code.style=official`） | `build.gradle.kts`、`gradle.properties` |
 | JDK | **Java 17**（`sourceCompatibility` / `targetCompatibility` / `jvmTarget = 17`） | `automotive/build.gradle.kts`、`.github/workflows/android.yml` |
-| Android SDK | `minSdk = 28`、`compileSdk = 33`、`targetSdk = 33`（目标实车为 **API 29**） | `automotive/build.gradle.kts` |
+| Android SDK | `minSdk = 28`、`compileSdk = 34`、`targetSdk = 33`（目标实车为 **API 29**） | `automotive/build.gradle.kts` |
 | 车载库 | `useLibrary("android.car")` | `automotive/build.gradle.kts` |
 | UI 方案 | XML + ViewBinding + `RecyclerView` (`PagerSnapHelper`) + `XWidget 4.0.1` + `BRV 1.5.2`（非 Compose） | `automotive/build.gradle.kts` |
 | 异步与架构 | Kotlin Coroutines `1.7.1` + `ViewModel` + `StateFlow` / `SharedFlow` | `automotive/build.gradle.kts` |
@@ -33,7 +33,7 @@
 - `settings.gradle.kts` 启用了 `RepositoriesMode.FAIL_ON_PROJECT_REPOS`，已配置 `google()`、`mavenCentral()`、`https://jitpack.io`；不要在子模块中声明 `repositories {}`。
 - `gradle.properties` 启用了 `android.useAndroidX=true` 与 `android.nonTransitiveRClass=true`。
 - `automotive/build.gradle.kts` 开启了 `viewBinding`、`buildConfig`、`packaging.dex.useLegacyPackaging = true`，`lint.abortOnError = false`，且 `debug` / `release` 均关闭混淆（`isMinifyEnabled = false`）并共用 `automotive/automotive.jks` 签名。
-- 根工程声明了 KSP（`1.8.0-1.0.9`），但 `:automotive` 模块中当前未启用。
+- 根工程声明了 KSP（`2.3.6`），但 `:automotive` 模块中当前未启用。
 
 ---
 
